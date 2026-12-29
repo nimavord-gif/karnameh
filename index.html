@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>کارنامه نوبت اول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --surface-muted: #f1f4f8;
+    --border: #e2e7ee;
+    --text: #111827;
+    --muted: #526071;
+    --accent: #143a52;
+    --accent-hover: #0e2b3e;
+    --teal: #0f766e;
+    --amber: #b45309;
+    --danger: #b42318;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 30;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; height: 64px;
+  }
+  .brand { font-size: 18px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  nav { display: flex; gap: 20px; align-items: center; }
+  .nav-link {
+    background: none; border: none; padding: 6px 0; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 500; color: var(--muted);
+    border-bottom: 2px solid transparent; white-space: nowrap;
+  }
+  .nav-link.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 8px; padding: 10px 18px; font: inherit; font-size: 14px; font-weight: 600;
+    border: 1px solid transparent; cursor: pointer; transition: background .15s, border-color .15s, opacity .15s;
+    white-space: nowrap; text-decoration: none; min-height: 40px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn-secondary:hover { background: var(--surface-muted); }
+  .btn-danger { background: #fff; color: var(--danger); border-color: #f3c8c5; }
+  .btn-danger:hover { background: #fef3f2; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover { background: #0b5d57; }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+  main { padding: 32px 0 64px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .grid-split {
+    display: grid; gap: 28px; grid-template-columns: 1fr;
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .grid-split { grid-template-columns: 5fr 7fr; }
+  }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font: inherit; font-size: 14px; color: var(--text);
+    background: #fff; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(20,58,82,.12);
+  }
+  .field { margin-bottom: 16px; }
+  .meta-line { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--mono); direction: ltr; unicode-bidi: embed; }
+  .alert {
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    font-size: 13px; margin-bottom: 16px; background: var(--surface-muted); color: var(--text);
+  }
+  .alert-error { border-color: #f3c8c5; background: #fef3f2; color: var(--danger); }
+  .alert-ok { border-color: #b7e3de; background: #f0fdfa; color: var(--teal); }
+  .alert-warn { border-color: #f5dfb8; background: #fffbeb; color: var(--amber); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th {
+    text-align: right; font-size: 12px; font-weight: 600; color: var(--muted);
+    padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .table-wrap { overflow-x: auto; }
+  .progress { height: 6px; background: #e8edf3; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .progress > div { height: 100%; border-radius: 999px; }
+  .tabs {
+    display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+    background: var(--surface-muted); border-radius: 10px; margin-bottom: 20px;
+  }
+  .tab {
+    background: none; border: none; padding: 8px 14px; border-radius: 7px;
+    font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap;
+  }
+  .tab.active { background: #fff; color: var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(17,24,39,.48);
+    display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+  }
+  .modal {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px;
+  }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .hidden { display: none !important; }
+  footer {
+    border-top: 1px solid var(--border); padding: 20px 0; font-size: 12px; color: var(--muted);
+    text-align: center;
+  }
+  .step-item { padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .step-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="brand">کارنامه‌یار</div>
+    <nav>
+      <button type="button" class="nav-link active" id="nav-student">مشاهده نمره</button>
+      <button type="button" class="nav-link" id="nav-teacher">پنل معلم</button>
+    </nav>
+    <button type="button" class="btn btn-primary" id="header-cta">ورود معلم</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="app-loading" class="card" style="text-align:center; padding:48px 24px;">
+    در حال بارگذاری اطلاعات رمزنگاری‌شده…
+  </div>
+
+  <div id="app-error" class="hidden card"></div>
+
+  <section id="view-student" class="hidden"></section>
+  <section id="view-teacher" class="hidden"></section>
+</main>
+
+<footer>
+  <div class="wrap">تمامی نمرات با رمزنگاری استاندارد AES-256-GCM در مرورگر شما رمزگشایی می‌شوند.</div>
+</footer>
+
+<div id="modal-root" class="hidden"></div>
+
+
+<script>
+(function(){
+  'use strict';
+
+  const PBKDF2_ITERATIONS = 120000;
+  const GH_STORAGE_KEY = 'karnamehyar_github_config_v1';
+  const FA_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  const AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  const state = {
+    bundle: null,
+    mode: 'student',
+    studentView: null,
+    teacherPassword: '',
+    teacherDb: null,
+    teacherTab: 'grades',
+    dirty: false,
+    search: '',
+    ghStatus: '',
+    ghError: '',
+    ghBusy: false
+  };
+
+  function esc(str){
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function(c){
+      return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;';
+    });
+  }
+  function toEnDigits(str){
+    let out = String(str == null ? '' : str);
+    for (let i = 0; i < 10; i++) {
+      out = out.split(FA_DIGITS[i]).join(String(i)).split(AR_DIGITS[i]).join(String(i));
+    }
+    return out;
+  }
+  function normCode(str){ return toEnDigits(str).trim().replace(/\s+/g,''); }
+  function toFaDigits(v){ return String(v).replace(/\d/g, function(d){ return FA_DIGITS[Number(d)]; }); }
+  function fmtScore(v){
+    if (v === null || v === undefined || Number.isNaN(v)) return '—';
+    const s = Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/\.?0+$/,'');
+    return toFaDigits(s);
+  }
+  function fmtDate(iso){
+    try {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return new Intl.DateTimeFormat('fa-IR', { year:'numeric', month:'long', day:'numeric' }).format(d);
+    } catch { return ''; }
+  }
+  function sanitizeEitaaId(raw){
+    return String(raw||'').trim().replace(/^https?:\/\/(www\.)?eitaa\.com\//i,'').replace(/^@+/,'').split(/[\/?#]/)[0].trim();
+  }
+  function isValidEitaaId(raw){
+    const c = sanitizeEitaaId(raw);
+    return /^[A-Za-z][A-Za-z0-9_]{3,63}$/.test(c);
+  }
+  function eitaaUrl(raw){
+    const c = sanitizeEitaaId(raw);
+    return isValidEitaaId(c) ? 'https://eitaa.com/' + encodeURIComponent(c) : null;
+  }
+  function calcAvg20(items){
+    let sum = 0, w = 0;
+    for (const it of items) {
+      if (it.score === null || it.score === undefined || Number.isNaN(it.score)) continue;
+      if (it.maxScore <= 0 || it.weight <= 0) continue;
+      sum += (it.score / it.maxScore) * 20 * it.weight;
+      w += it.weight;
+    }
+    return w === 0 ? null : Math.round((sum / w) * 100) / 100;
+  }
+  function gradeStatus(score, maxScore){
+    if (score === null || score === undefined || Number.isNaN(score) || !maxScore)
+      return { label:'ثبت‌نشده', color:'#64748b', bar:'#cbd5e1' };
+    const pct = (score / maxScore) * 100;
+    if (pct >= 85) return { label:'عالی', color:'#0f766e', bar:'#0f766e' };
+    if (pct >= 60) return { label:'قبول', color:'#143a52', bar:'#143a52' };
+    if (pct >= 50) return { label:'مرزی', color:'#b45309', bar:'#b45309' };
+    return { label:'نیازمند تلاش', color:'#b42318', bar:'#b42318' };
+  }
+  function b64encode(bytes){
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+  function b64decode(b64){
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function utf8ToB64(str){ return b64encode(enc.encode(str)); }
+  function bytesToHex(bytes){
+    return Array.from(bytes, function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+  }
+  async function deriveKey(password, salt, iterations){
+    const km = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name:'PBKDF2', salt: salt, iterations: iterations || PBKDF2_ITERATIONS, hash:'SHA-256' },
+      km, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']
+    );
+  }
+  async function encryptJSON(obj, password){
+    const salt = new Uint8Array(16), iv = new Uint8Array(12);
+    crypto.getRandomValues(salt); crypto.getRandomValues(iv);
+    const key = await deriveKey(password, salt, PBKDF2_ITERATIONS);
+    const buf = await crypto.subtle.encrypt({ name:'AES-GCM', iv:iv }, key, enc.encode(JSON.stringify(obj)));
+    return { salt: b64encode(salt), iv: b64encode(iv), data: b64encode(new Uint8Array(buf)), iterations: PBKDF2_ITERATIONS };
+  }
+  async function decryptJSON(payload, password){
+    const salt = b64decode(payload.salt), iv = b64decode(payload.iv), data = b64decode(payload.data);
+    const key = await deriveKey(password, salt, payload.iterations || PBKDF2_ITERATIONS);
+    const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv:iv }, key, data);
+    return JSON.parse(dec.decode(plain));
+  }
+  async function lookupHash(salt, code){
+    const buf = await crypto.subtle.digest('SHA-256', enc.encode(salt + ':' + normCode(code)));
+    return bytesToHex(new Uint8Array(buf));
+  }
+  async function buildBundle(db, password, existingSalt){
+    const saltBytes = new Uint8Array(16);
+    crypto.getRandomValues(saltBytes);
+    const salt = existingSalt || bytesToHex(saltBytes);
+    const now = new Date().toISOString();
+    const copyDb = JSON.parse(JSON.stringify(db));
+    copyDb.updatedAt = now;
+    copyDb.settings.eitaaId = sanitizeEitaaId(copyDb.settings.eitaaId);
+    const teacherVault = await encryptJSON(copyDb, password.trim());
+    const students = {};
+    for (const st of copyDb.students) {
+      const code = normCode(st.code), pin = normCode(st.pin);
+      if (!code || !pin) continue;
+      const h = await lookupHash(salt, code);
+      const view = {
+        code: code,
+        fullName: String(st.fullName||'').trim(),
+        className: String(st.className||'').trim(),
+        note: String(st.note||'').trim(),
+        subjects: copyDb.subjects.map(function(s){
+          return { id:s.id, name:s.name, maxScore:s.maxScore, weight:s.weight, score: st.scores && st.scores[s.id] !== undefined ? st.scores[s.id] : null };
+        }),
+        updatedAt: st.updatedAt || now
+      };
+      students[h] = await encryptJSON(view, code + ':' + pin);
+    }
+    return {
+      version: 1,
+      meta: {
+        title: copyDb.settings.title,
+        subtitle: copyDb.settings.subtitle,
+        teacherName: copyDb.settings.teacherName,
+        eitaaId: copyDb.settings.eitaaId,
+        allowAppeal: !!copyDb.settings.allowAppeal,
+        appealDeadline: copyDb.settings.appealDeadline || '',
+        updatedAt: now,
+        isDemo: !!copyDb.settings.isDemo,
+        studentCount: copyDb.students.length
+      },
+      lookupSalt: salt,
+      teacherVault: teacherVault,
+      students: students
+    };
+  }
+  async function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(text); return true; } catch {}
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly','');
+      ta.style.position='fixed'; ta.style.top='-9999px';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch { return false; }
+  }
+  function downloadFile(name, content, type){
+    const blob = new Blob([content], { type: type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+  function loadGhConfig(){
+    try {
+      const raw = localStorage.getItem(GH_STORAGE_KEY);
+      if (!raw) return { owner:'', repo:'', branch:'main', filePath:'data.json', token:'' };
+      const p = JSON.parse(raw);
+      return { owner:p.owner||'', repo:p.repo||'', branch:p.branch||'main', filePath:p.filePath||'data.json', token:p.token||'' };
+    } catch { return { owner:'', repo:'', branch:'main', filePath:'data.json', token:'' }; }
+  }
+  function saveGhConfig(c){ localStorage.setItem(GH_STORAGE_KEY, JSON.stringify(c)); }
+
+  function updateHeader(){
+    document.getElementById('nav-student').classList.toggle('active', state.mode==='student');
+    document.getElementById('nav-teacher').classList.toggle('active', state.mode==='teacher');
+    const cta = document.getElementById('header-cta');
+    if (state.mode==='teacher' && state.teacherDb) {
+      cta.textContent = 'خروج از پنل';
+    } else {
+      cta.textContent = 'ورود معلم';
+    }
+    document.getElementById('view-student').classList.toggle('hidden', state.mode!=='student');
+    document.getElementById('view-teacher').classList.toggle('hidden', state.mode!=='teacher');
+  }
+
+  function render(){
+    updateHeader();
+    if (state.mode === 'student') renderStudent();
+    else renderTeacher();
+  }
+
+  function renderStudent(){
+    const el = document.getElementById('view-student');
+    const meta = state.bundle.meta;
+    if (!state.studentView) {
+      el.innerHTML =
+        '<div class="grid-split">' +
+          '<div class="card">' +
+            '<h1 style="margin:0 0 8px; font-size:26px; line-height:1.35;">' + esc(meta.title) + '</h1>' +
+            '<div class="meta-line" style="margin-bottom:20px;">' +
+              '<span>' + esc(meta.subtitle) + '</span>' +
+              (meta.teacherName ? '<span>·</span><span>' + esc(meta.teacherName) + '</span>' : '') +
+            '</div>' +
+            '<div id="st-err"></div>' +
+            '<form id="st-login-form">' +
+              '<div class="field"><label for="st-code">کد دانش‌آموزی</label><input id="st-code" type="text" inputmode="text" placeholder="مثلاً 1001" required /></div>' +
+              '<div class="field"><label for="st-pin">رمز عبور شخصی</label><input id="st-pin" type="password" placeholder="رمز دریافتی از معلم" required /></div>' +
+              '<button type="submit" class="btn btn-primary" style="width:100%;" id="st-submit">نمایش کارنامه</button>' +
+            '</form>' +
+            (meta.appealDeadline ? '<div style="margin-top:16px; font-size:12px; color:var(--muted);">' + esc(meta.appealDeadline) + '</div>' : '') +
+          '</div>' +
+          '<div class="card">' +
+            '<h2 style="margin:0 0 12px; font-size:18px;">راهنمای مشاهده نمره و ثبت اعتراض</h2>' +
+            '<div class="step-item"><strong style="color:var(--accent);">۰۱. دسترسی کاملاً محرمانه</strong><div style="font-size:14px; color:var(--muted);">نمره هر دانش‌آموز با رمز اختصاصی خودش رمزنگاری شده و فقط پس از ورود صحیح نمایش داده می‌شود.</div></div>' +
+            '<div class="step-item"><strong style="color:var(--accent);">۰۲. مشاهده جزئیات و میانگین</strong><div style="font-size:14px; color:var(--muted);">ریزنمرات دروس، ضریب، وضعیت قبولی و یادداشت معلم را یک‌جا ببینید.</div></div>' +
+            '<div class="step-item"><strong style="color:var(--accent);">۰۳. ارسال مستقیم اعتراض در ایتا</strong><div style="font-size:14px; color:var(--muted);">در صورت وجود اعتراض، متن آماده به‌صورت خودکار کپی می‌شود و مستقیم وارد صفحه گفت‌وگو با معلم در ایتا می‌شوید.</div></div>' +
+            '<div class="meta-line" style="margin-top:16px;"><span>آخرین به‌روزرسانی: ' + esc(fmtDate(meta.updatedAt)) + '</span><span>·</span><span>تعداد کارنامه‌ها: ' + toFaDigits(meta.studentCount) + '</span></div>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById('st-login-form').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const errBox = document.getElementById('st-err');
+        const btn = document.getElementById('st-submit');
+        errBox.innerHTML = '';
+        btn.disabled = true; btn.textContent = 'در حال رمزگشایی…';
+        try {
+          const code = normCode(document.getElementById('st-code').value);
+          const pin = normCode(document.getElementById('st-pin').value);
+          const h = await lookupHash(state.bundle.lookupSalt, code);
+          const payload = state.bundle.students[h];
+          if (!payload) throw new Error('notfound');
+          const view = await decryptJSON(payload, code + ':' + pin);
+          state.studentView = view;
+          renderStudent();
+        } catch {
+          errBox.innerHTML = '<div class="alert alert-error">کد دانش‌آموزی یا رمز عبور اشتباه است. لطفاً دوباره بررسی کنید.</div>';
+          btn.disabled = false; btn.textContent = 'نمایش کارنامه';
+        }
+      });
+      return;
+    }
+
+    const sv = state.studentView;
+    const avg = calcAvg20(sv.subjects);
+    const avgStatus = gradeStatus(avg, 20);
+    const rows = sv.subjects.map(function(s){
+      const st = gradeStatus(s.score, s.maxScore);
+      const pct = s.score != null && s.maxScore > 0 ? Math.max(0, Math.min(100, (s.score/s.maxScore)*100)) : 0;
+      return '<tr>' +
+        '<td><div style="font-weight:600;">' + esc(s.name) + '</div><div style="font-size:12px; color:var(--muted);">ضریب ' + toFaDigits(s.weight) + ' · از ' + toFaDigits(s.maxScore) + '</div></td>' +
+        '<td class="tabular" style="font-weight:700; font-size:16px;">' + fmtScore(s.score) + '</td>' +
+        '<td style="min-width:140px;"><div style="font-size:12px; font-weight:600; color:' + st.color + ';">' + st.label + '</div><div class="progress"><div style="width:' + pct + '%; background:' + st.bar + ';"></div></div></td>' +
+        '<td>' + (meta.allowAppeal ? '<button type="button" class="btn btn-secondary btn-appeal-sub" data-sub="' + esc(s.id) + '" style="padding:6px 12px; min-height:34px; font-size:12px;">اعتراض</button>' : '—') + '</td>' +
+      '</tr>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="card">' +
+        '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; align-items:flex-start; padding-bottom:20px; border-bottom:1px solid var(--border);">' +
+          '<div>' +
+            '<div class="meta-line" style="margin-bottom:4px;"><span>' + esc(meta.title) + '</span><span>·</span><span>' + esc(sv.className || meta.subtitle) + '</span></div>' +
+            '<h1 style="margin:0; font-size:24px;">' + esc(sv.fullName) + '</h1>' +
+            '<div class="meta-line" style="margin-top:4px;"><span>کد دانش‌آموزی: ' + toFaDigits(sv.code) + '</span><span>·</span><span>آخرین ویرایش: ' + esc(fmtDate(sv.updatedAt)) + '</span></div>' +
+          '</div>' +
+          '<div style="text-align:left;">' +
+            '<div style="font-size:12px; color:var(--muted);">میانگین وزنی (از ۲۰)</div>' +
+            '<div class="tabular" style="font-size:32px; font-weight:700; line-height:1.15; color:' + avgStatus.color + ';">' + fmtScore(avg) + '</div>' +
+            '<div style="font-size:12px; font-weight:600; color:' + avgStatus.color + ';">' + avgStatus.label + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="table-wrap" style="margin-top:16px;">' +
+          '<table><thead><tr><th>درس / ارزشیابی</th><th>نمره</th><th>وضعیت</th><th>بررسی</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '</div>' +
+        (sv.note ? '<div class="alert" style="margin-top:20px;"><strong>یادداشت معلم: </strong>' + esc(sv.note) + '</div>' : '') +
+        '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:24px; padding-top:20px; border-top:1px solid var(--border);">' +
+          '<div class="row-actions">' +
+            (meta.allowAppeal
+              ? '<button type="button" class="btn btn-primary" id="btn-appeal-all">ثبت اعتراض و ارسال در ایتا</button>'
+              : '<span style="font-size:13px; color:var(--muted);">مهلت ثبت اعتراض به پایان رسیده است.</span>') +
+          '</div>' +
+          '<button type="button" class="btn btn-secondary" id="btn-st-logout">خروج از کارنامه</button>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('btn-st-logout').addEventListener('click', function(){
+      state.studentView = null;
+      renderStudent();
+    });
+    const allBtn = document.getElementById('btn-appeal-all');
+    if (allBtn) allBtn.addEventListener('click', function(){ openAppealModal(''); });
+    el.querySelectorAll('.btn-appeal-sub').forEach(function(b){
+      b.addEventListener('click', function(){ openAppealModal(b.getAttribute('data-sub')); });
+    });
+  }
+
+  function openAppealModal(initialSubjectId){
+    const sv = state.studentView;
+    const meta = state.bundle.meta;
+    const avg = calcAvg20(sv.subjects);
+    const root = document.getElementById('modal-root');
+    root.classList.remove('hidden');
+
+    function buildMsg(subId, reason){
+      const sub = sv.subjects.find(function(x){ return x.id === subId; }) || null;
+      const lines = [
+        'با سلام و احترام',
+        'درخواست بررسی و اعتراض به نمره — ' + meta.title,
+        '',
+        'نام و نام خانوادگی: ' + sv.fullName,
+        'کد دانش‌آموزی: ' + toFaDigits(sv.code)
+      ];
+      if (sv.className) lines.push('کلاس: ' + sv.className);
+      if (sub) {
+        lines.push('عنوان درس/ارزشیابی: ' + sub.name);
+        lines.push('نمره ثبت‌شده: ' + fmtScore(sub.score) + ' از ' + toFaDigits(sub.maxScore));
+      } else {
+        lines.push('موضوع: اعتراض کلی به کارنامه');
+        if (avg !== null) lines.push('میانگین ثبت‌شده: ' + fmtScore(avg) + ' از ۲۰');
+      }
+      lines.push('', 'شرح اعتراض:', (reason||'').trim() || '(توضیحی وارد نشده است)', '', 'تاریخ ارسال: ' + fmtDate(new Date().toISOString()));
+      return lines.join('\n');
+    }
+
+    const opts = '<option value="">اعتراض کلی به کارنامه</option>' +
+      sv.subjects.map(function(s){
+        return '<option value="' + esc(s.id) + '"' + (s.id===initialSubjectId?' selected':'') + '>' + esc(s.name) + ' (' + fmtScore(s.score) + ' از ' + toFaDigits(s.maxScore) + ')</option>';
+      }).join('');
+    const link = eitaaUrl(meta.eitaaId);
+
+    root.innerHTML =
+      '<div class="modal-backdrop" id="ap-bg">' +
+        '<div class="modal">' +
+          '<h2 style="margin:0 0 6px; font-size:20px;">ثبت اعتراض و ارسال در ایتا</h2>' +
+          '<div style="font-size:13px; color:var(--muted); margin-bottom:16px;">متن اعتراض به‌صورت خودکار کپی می‌شود و صفحه چت معلم در ایتا باز خواهد شد.</div>' +
+          '<div id="ap-status"></div>' +
+          '<div class="field"><label for="ap-sub">موضوع اعتراض</label><select id="ap-sub">' + opts + '</select></div>' +
+          '<div class="field"><label for="ap-reason">دلیل و توضیح اعتراض</label><textarea id="ap-reason" rows="3" placeholder="لطفاً شماره سؤال یا بخش مورد نظر را دقیق بنویسید…"></textarea></div>' +
+          '<div class="field"><label for="ap-preview">پیش‌نمایش متن آماده برای ایتا</label><textarea id="ap-preview" rows="8" style="font-size:13px; background:var(--surface-muted);"></textarea></div>' +
+          (!link ? '<div class="alert alert-warn">آیدی ایتای معلم هنوز تنظیم نشده است؛ می‌توانید متن را کپی و برای معلم ارسال کنید.</div>' : '') +
+          '<div class="row-actions" style="justify-content:space-between; margin-top:16px;">' +
+            '<div class="row-actions">' +
+              '<button type="button" class="btn btn-teal" id="ap-send">' + (link ? 'کپی متن و رفتن به ایتا' : 'کپی متن اعتراض') + '</button>' +
+              (link ? '<a class="btn btn-secondary" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">باز کردن مستقیم ایتا</a>' : '') +
+            '</div>' +
+            '<button type="button" class="btn btn-secondary" id="ap-close">بستن</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    const subEl = document.getElementById('ap-sub');
+    const reasonEl = document.getElementById('ap-reason');
+    const prevEl = document.getElementById('ap-preview');
+    const statusEl = document.getElementById('ap-status');
+    function refresh(){ prevEl.value = buildMsg(subEl.value, reasonEl.value); }
+    refresh();
+    subEl.addEventListener('change', refresh);
+    reasonEl.addEventListener('input', refresh);
+
+    document.getElementById('ap-close').addEventListener('click', closeModal);
+    document.getElementById('ap-bg').addEventListener('click', function(e){ if (e.target.id==='ap-bg') closeModal(); });
+    document.getElementById('ap-send').addEventListener('click', async function(){
+      const copied = await copyText(prevEl.value);
+      if (copied) {
+        statusEl.innerHTML = '<div class="alert alert-ok">متن اعتراض با موفقیت کپی شد. اکنون در صفحه چت ایتا آن را Paste و ارسال کنید.</div>';
+      } else {
+        prevEl.focus(); prevEl.select();
+        statusEl.innerHTML = '<div class="alert alert-warn">متن انتخاب شد؛ آن را کپی کنید و در ایتا ارسال نمایید.</div>';
+      }
+      if (link) {
+        const a = document.createElement('a');
+        a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      }
+    });
+  }
+
+  function closeModal(){
+    const root = document.getElementById('modal-root');
+    root.classList.add('hidden');
+    root.innerHTML = '';
+  }
+
+  function renderTeacher(){
+    const el = document.getElementById('view-teacher');
+    if (!state.teacherDb) {
+      el.innerHTML =
+        '<div class="card" style="max-width:460px; margin:24px auto;">' +
+          '<h1 style="margin:0 0 8px; font-size:22px;">ورود به پنل مدیریت معلم</h1>' +
+          '<p style="margin:0 0 20px; font-size:14px; color:var(--muted);">برای ویرایش نمرات، تنظیم آیدی ایتا و انتشار روی گیت‌هاب، رمز عبور معلم را وارد کنید.</p>' +
+          '<div id="t-err"></div>' +
+          '<form id="t-login-form">' +
+            '<div class="field"><label for="t-pass">رمز عبور معلم</label><input id="t-pass" type="password" required /></div>' +
+            '<button type="submit" class="btn btn-primary" style="width:100%;" id="t-submit">باز کردن پنل معلم</button>' +
+          '</form>' +
+        '</div>';
+      document.getElementById('t-login-form').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const err = document.getElementById('t-err');
+        const btn = document.getElementById('t-submit');
+        err.innerHTML = '';
+        btn.disabled = true; btn.textContent = 'در حال باز کردن گاوصندوق…';
+        try {
+          const pass = document.getElementById('t-pass').value.trim();
+          const db = await decryptJSON(state.bundle.teacherVault, pass);
+          state.teacherPassword = pass;
+          state.teacherDb = db;
+          state.dirty = false;
+          renderTeacher();
+        } catch {
+          err.innerHTML = '<div class="alert alert-error">رمز عبور معلم نادرست است.</div>';
+          btn.disabled = false; btn.textContent = 'باز کردن پنل معلم';
+        }
+      });
+      return;
+    }
+
+    const db = state.teacherDb;
+    const tabsHtml =
+      '<div class="tabs">' +
+        '<button type="button" class="tab ' + (state.teacherTab==='grades'?'active':'') + '" data-tab="grades">دانش‌آموزان و نمرات</button>' +
+        '<button type="button" class="tab ' + (state.teacherTab==='subjects'?'active':'') + '" data-tab="subjects">دروس و بارم</button>' +
+        '<button type="button" class="tab ' + (state.teacherTab==='settings'?'active':'') + '" data-tab="settings">تنظیمات و ایتا</button>' +
+        '<button type="button" class="tab ' + (state.teacherTab==='publish'?'active':'') + '" data-tab="publish">انتشار در گیت‌هاب</button>' +
+      '</div>';
+
+    let body = '';
+    if (state.teacherTab === 'grades') {
+      const q = normCode(state.search).toLowerCase();
+      const list = db.students.filter(function(s){
+        if (!q) return true;
+        return s.fullName.toLowerCase().includes(q) || normCode(s.code).includes(q) || (s.className||'').toLowerCase().includes(q);
+      });
+      const headCols = db.subjects.map(function(sub){
+        return '<th>' + esc(sub.name) + ' <span style="font-weight:400;">(/' + toFaDigits(sub.maxScore) + ')</span></th>';
+      }).join('');
+      const rows = list.map(function(st){
+        const cells = db.subjects.map(function(sub){
+          const val = st.scores && st.scores[sub.id] !== null && st.scores[sub.id] !== undefined ? st.scores[sub.id] : '';
+          return '<td><input type="number" step="0.25" min="0" max="' + sub.maxScore + '" class="score-input tabular" data-st="' + esc(st.id) + '" data-sub="' + esc(sub.id) + '" value="' + esc(val) + '" style="width:76px; padding:6px 8px; text-align:center;" /></td>';
+        }).join('');
+        const avg = calcAvg20(db.subjects.map(function(sub){ return { score: st.scores ? st.scores[sub.id] : null, maxScore: sub.maxScore, weight: sub.weight }; }));
+        return '<tr>' +
+          '<td><div style="font-weight:600;">' + esc(st.fullName) + '</div><div style="font-size:12px; color:var(--muted);">کد ' + toFaDigits(st.code) + (st.className ? ' · ' + esc(st.className) : '') + ' · رمز: <span class="mono">' + esc(st.pin) + '</span></div></td>' +
+          cells +
+          '<td class="tabular" style="font-weight:700;">' + fmtScore(avg) + '</td>' +
+          '<td><div class="row-actions">' +
+            '<button type="button" class="btn btn-secondary btn-copy-cred" data-st="' + esc(st.id) + '" style="padding:5px 10px; min-height:32px; font-size:12px;">کپی مشخصات</button>' +
+            '<button type="button" class="btn btn-danger btn-del-st" data-st="' + esc(st.id) + '" style="padding:5px 10px; min-height:32px; font-size:12px;">حذف</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
+      body =
+        '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-bottom:16px;">' +
+          '<input type="text" id="t-search" value="' + esc(state.search) + '" placeholder="جستجو بر اساس نام، کد یا کلاس…" style="max-width:300px;" />' +
+          '<button type="button" class="btn btn-primary" id="btn-add-student">افزودن دانش‌آموز</button>' +
+        '</div>' +
+        '<div class="table-wrap"><table><thead><tr><th>دانش‌آموز</th>' + headCols + '<th>میانگین</th><th>عملیات</th></tr></thead><tbody>' +
+        (rows || '<tr><td colspan="' + (db.subjects.length+3) + '" style="text-align:center; color:var(--muted); padding:28px;">دانش‌آموزی یافت نشد.</td></tr>') +
+        '</tbody></table></div>';
+    } else if (state.teacherTab === 'subjects') {
+      const rows = db.subjects.map(function(sub){
+        return '<tr>' +
+          '<td><input type="text" class="sub-name" data-sub="' + esc(sub.id) + '" value="' + esc(sub.name) + '" /></td>' +
+          '<td><input type="number" class="sub-max tabular" data-sub="' + esc(sub.id) + '" min="1" value="' + esc(sub.maxScore) + '" style="width:90px;" /></td>' +
+          '<td><input type="number" class="sub-weight tabular" data-sub="' + esc(sub.id) + '" min="0.5" step="0.5" value="' + esc(sub.weight) + '" style="width:90px;" /></td>' +
+          '<td><button type="button" class="btn btn-danger btn-del-sub" data-sub="' + esc(sub.id) + '" style="padding:5px 10px; min-height:32px; font-size:12px;">حذف</button></td>' +
+        '</tr>';
+      }).join('');
+      body =
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">' +
+          '<div style="font-size:14px; color:var(--muted);">بارم و ضریب هر درس را تنظیم کنید.</div>' +
+          '<button type="button" class="btn btn-primary" id="btn-add-sub">افزودن درس</button>' +
+        '</div>' +
+        '<div class="table-wrap"><table><thead><tr><th>عنوان درس/ارزشیابی</th><th>بارم (مثلاً ۲۰)</th><th>ضریب</th><th>حذف</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    } else if (state.teacherTab === 'settings') {
+      const s = db.settings;
+      body =
+        '<div class="field"><label>عنوان کارنامه</label><input type="text" id="set-title" value="' + esc(s.title) + '" /></div>' +
+        '<div class="field"><label>زیرعنوان (درس / سال تحصیلی)</label><input type="text" id="set-sub" value="' + esc(s.subtitle) + '" /></div>' +
+        '<div class="field"><label>نام معلم</label><input type="text" id="set-teacher" value="' + esc(s.teacherName) + '" /></div>' +
+        '<div class="field"><label>آیدی ایتای معلم (بدون @ یا کامل)</label><input type="text" id="set-eitaa" class="mono" value="' + esc(s.eitaaId) + '" placeholder="ostad_math" /></div>' +
+        '<div class="field"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="set-allow" style="width:auto;" ' + (s.allowAppeal?'checked':'') + ' /> امکان ثبت اعتراض و ارسال به ایتا فعال باشد</label></div>' +
+        '<div class="field"><label>پیام مهلت اعتراض</label><input type="text" id="set-deadline" value="' + esc(s.appealDeadline) + '" /></div>' +
+        '<div class="field" style="padding-top:16px; border-top:1px solid var(--border);"><label>تغییر رمز عبور معلم (اختیاری)</label><input type="password" id="set-newpass" placeholder="برای بدون تغییر ماندن خالی بگذارید" /></div>' +
+        '<button type="button" class="btn btn-primary" id="btn-save-settings">اعمال تنظیمات</button>';
+    } else if (state.teacherTab === 'publish') {
+      const gh = loadGhConfig();
+      body =
+        (state.ghError ? '<div class="alert alert-error">' + esc(state.ghError) + '</div>' : '') +
+        (state.ghStatus ? '<div class="alert alert-ok">' + esc(state.ghStatus) + '</div>' : '') +
+        '<h3 style="margin:0 0 8px; font-size:17px;">ذخیره مستقیم روی گیت‌هاب (GitHub API)</h3>' +
+        '<p style="margin:0 0 16px; font-size:13px; color:var(--muted);">توکن فقط در مرورگر همین دستگاه ذخیره می‌شود و هیچ‌وقت داخل فایل data.json یا HTML قرار نمی‌گیرد.</p>' +
+        '<div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));">' +
+          '<div class="field"><label>نام کاربری گیت‌هاب (owner)</label><input type="text" id="gh-owner" class="mono" value="' + esc(gh.owner) + '" /></div>' +
+          '<div class="field"><label>نام ریپازیتوری (repo)</label><input type="text" id="gh-repo" class="mono" value="' + esc(gh.repo) + '" /></div>' +
+          '<div class="field"><label>شاخه (branch)</label><input type="text" id="gh-branch" class="mono" value="' + esc(gh.branch) + '" /></div>' +
+          '<div class="field"><label>مسیر فایل داده</label><input type="text" id="gh-path" class="mono" value="' + esc(gh.filePath) + '" /></div>' +
+        '</div>' +
+        '<div class="field"><label>توکن دسترسی (Fine-grained PAT)</label><input type="password" id="gh-token" class="mono" value="' + esc(gh.token) + '" placeholder="github_pat_..." /></div>' +
+        '<div class="row-actions" style="margin-bottom:24px;">' +
+          '<button type="button" class="btn btn-primary" id="btn-gh-publish"' + (state.ghBusy?' disabled':'') + '>' + (state.ghBusy?'در حال رمزنگاری و انتشار…':'ذخیره و انتشار مستقیم روی گیت‌هاب') + '</button>' +
+          '<button type="button" class="btn btn-danger" id="btn-gh-clear">حذف توکن از این مرورگر</button>' +
+        '</div>' +
+        '<div style="padding-top:20px; border-top:1px solid var(--border);">' +
+          '<h3 style="margin:0 0 8px; font-size:16px;">دانلود دستی (بکاپ یا آپلود دستی)</h3>' +
+          '<div class="row-actions">' +
+            '<button type="button" class="btn btn-secondary" id="btn-dl-json">دانلود data.json رمزنگاری‌شده</button>' +
+            '<button type="button" class="btn btn-secondary" id="btn-dl-offline">دانلود تک‌فایل HTML آفلاین</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    el.innerHTML =
+      (state.dirty ? '<div class="alert alert-warn" style="display:flex; justify-content:space-between; align-items:center; gap:12px;"><span>تغییراتی دارید که هنوز منتشر یا دانلود نشده‌اند.</span><button type="button" class="btn btn-primary" id="btn-goto-pub" style="padding:6px 12px; min-height:34px; font-size:12px;">رفتن به انتشار</button></div>' : '') +
+      '<div class="card">' +
+        '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">' +
+          '<div><h1 style="margin:0; font-size:22px;">پنل مدیریت معلم</h1><div class="meta-line"><span>' + esc(db.settings.title) + '</span><span>·</span><span>' + toFaDigits(db.students.length) + ' دانش‌آموز</span></div></div>' +
+        '</div>' +
+        tabsHtml +
+        body +
+      '</div>';
+
+    const gotoPub = document.getElementById('btn-goto-pub');
+    if (gotoPub) gotoPub.addEventListener('click', function(){ state.teacherTab='publish'; renderTeacher(); });
+
+    el.querySelectorAll('.tab').forEach(function(t){
+      t.addEventListener('click', function(){ state.teacherTab = t.getAttribute('data-tab'); renderTeacher(); });
+    });
+
+    if (state.teacherTab === 'grades') {
+      document.getElementById('t-search').addEventListener('input', function(e){
+        state.search = e.target.value;
+        const pos = e.target.selectionStart;
+        renderTeacher();
+        const ni = document.getElementById('t-search');
+        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+      });
+      el.querySelectorAll('.score-input').forEach(function(inp){
+        inp.addEventListener('change', function(){
+          const st = db.students.find(function(x){ return x.id===inp.getAttribute('data-st'); });
+          if (!st) return;
+          const v = inp.value.trim();
+          st.scores = st.scores || {};
+          st.scores[inp.getAttribute('data-sub')] = v === '' ? null : Number(v);
+          st.updatedAt = new Date().toISOString();
+          state.dirty = true;
+          renderTeacher();
+        });
+      });
+      el.querySelectorAll('.btn-copy-cred').forEach(function(b){
+        b.addEventListener('click', async function(){
+          const st = db.students.find(function(x){ return x.id===b.getAttribute('data-st'); });
+          if (!st) return;
+          const msg = 'مشخصات ورود به کارنامه ' + db.settings.title + '\nنام: ' + st.fullName + '\nکد دانش‌آموزی: ' + st.code + '\nرمز عبور: ' + st.pin;
+          await copyText(msg);
+          b.textContent = 'کپی شد';
+          setTimeout(function(){ b.textContent = 'کپی مشخصات'; }, 1500);
+        });
+      });
+      el.querySelectorAll('.btn-del-st').forEach(function(b){
+        b.addEventListener('click', function(){
+          const id = b.getAttribute('data-st');
+          db.students = db.students.filter(function(x){ return x.id!==id; });
+          state.dirty = true;
+          renderTeacher();
+        });
+      });
+      document.getElementById('btn-add-student').addEventListener('click', function(){
+        const id = 'st_' + Date.now();
+        const pin = String(Math.floor(1000 + Math.random()*8999));
+        const root = document.getElementById('modal-root');
+        root.classList.remove('hidden');
+        root.innerHTML =
+          '<div class="modal-backdrop" id="add-bg"><div class="modal">' +
+            '<h2 style="margin:0 0 16px; font-size:20px;">افزودن دانش‌آموز جدید</h2>' +
+            '<div class="field"><label>نام و نام خانوادگی</label><input id="ns-name" type="text" required /></div>' +
+            '<div class="field"><label>کد دانش‌آموزی</label><input id="ns-code" type="text" required /></div>' +
+            '<div class="field"><label>کلاس</label><input id="ns-class" type="text" /></div>' +
+            '<div class="field"><label>رمز ورود دانش‌آموز</label><input id="ns-pin" type="text" class="mono" value="' + pin + '" required /></div>' +
+            '<div class="field"><label>یادداشت معلم (اختیاری)</label><textarea id="ns-note" rows="2"></textarea></div>' +
+            '<div class="row-actions"><button type="button" class="btn btn-primary" id="ns-save">افزودن</button><button type="button" class="btn btn-secondary" id="ns-cancel">انصراف</button></div>' +
+          '</div></div>';
+        document.getElementById('ns-cancel').addEventListener('click', closeModal);
+        document.getElementById('add-bg').addEventListener('click', function(e){ if(e.target.id==='add-bg') closeModal(); });
+        document.getElementById('ns-save').addEventListener('click', function(){
+          const name = document.getElementById('ns-name').value.trim();
+          const code = normCode(document.getElementById('ns-code').value);
+          const sp = normCode(document.getElementById('ns-pin').value);
+          if (!name || !code || !sp) return;
+          db.students.push({
+            id:id, code:code, pin:sp, fullName:name,
+            className: document.getElementById('ns-class').value.trim(),
+            scores:{}, note: document.getElementById('ns-note').value.trim(),
+            updatedAt: new Date().toISOString()
+          });
+          state.dirty = true;
+          closeModal();
+          renderTeacher();
+        });
+      });
+    } else if (state.teacherTab === 'subjects') {
+      document.getElementById('btn-add-sub').addEventListener('click', function(){
+        db.subjects.push({ id:'sub_'+Date.now(), name:'ارزشیابی جدید', maxScore:20, weight:1 });
+        state.dirty = true; renderTeacher();
+      });
+      el.querySelectorAll('.sub-name').forEach(function(i){
+        i.addEventListener('change', function(){
+          const s = db.subjects.find(function(x){ return x.id===i.getAttribute('data-sub'); });
+          if (s) { s.name = i.value.trim() || s.name; state.dirty = true; }
+        });
+      });
+      el.querySelectorAll('.sub-max').forEach(function(i){
+        i.addEventListener('change', function(){
+          const s = db.subjects.find(function(x){ return x.id===i.getAttribute('data-sub'); });
+          if (s) { s.maxScore = Math.max(1, Number(i.value)||20); state.dirty = true; }
+        });
+      });
+      el.querySelectorAll('.sub-weight').forEach(function(i){
+        i.addEventListener('change', function(){
+          const s = db.subjects.find(function(x){ return x.id===i.getAttribute('data-sub'); });
+          if (s) { s.weight = Math.max(0.5, Number(i.value)||1); state.dirty = true; }
+        });
+      });
+      el.querySelectorAll('.btn-del-sub').forEach(function(b){
+        b.addEventListener('click', function(){
+          if (db.subjects.length <= 1) return;
+          const id = b.getAttribute('data-sub');
+          db.subjects = db.subjects.filter(function(x){ return x.id!==id; });
+          state.dirty = true; renderTeacher();
+        });
+      });
+    } else if (state.teacherTab === 'settings') {
+      document.getElementById('btn-save-settings').addEventListener('click', function(){
+        db.settings.title = document.getElementById('set-title').value.trim() || 'کارنامه';
+        db.settings.subtitle = document.getElementById('set-sub').value.trim();
+        db.settings.teacherName = document.getElementById('set-teacher').value.trim();
+        db.settings.eitaaId = sanitizeEitaaId(document.getElementById('set-eitaa').value);
+        db.settings.allowAppeal = document.getElementById('set-allow').checked;
+        db.settings.appealDeadline = document.getElementById('set-deadline').value.trim();
+        db.settings.isDemo = false;
+        const np = document.getElementById('set-newpass').value.trim();
+        if (np) state.teacherPassword = np;
+        state.dirty = true;
+        renderTeacher();
+      });
+    } else if (state.teacherTab === 'publish') {
+      function readGh(){
+        const c = {
+          owner: document.getElementById('gh-owner').value.trim(),
+          repo: document.getElementById('gh-repo').value.trim(),
+          branch: document.getElementById('gh-branch').value.trim() || 'main',
+          filePath: document.getElementById('gh-path').value.trim().replace(/^\/+/,'') || 'data.json',
+          token: document.getElementById('gh-token').value.trim()
+        };
+        saveGhConfig(c);
+        return c;
+      }
+      document.getElementById('btn-gh-clear').addEventListener('click', function(){
+        const c = readGh(); c.token = ''; saveGhConfig(c);
+        state.ghStatus = 'توکن از حافظه این مرورگر حذف شد.'; state.ghError = '';
+        renderTeacher();
+      });
+      document.getElementById('btn-gh-publish').addEventListener('click', async function(){
+        const c = readGh();
+        state.ghBusy = true; state.ghError = ''; state.ghStatus = ''; renderTeacher();
+        try {
+          if (!c.owner || !c.repo || !c.token) throw new Error('نام کاربری، نام ریپازیتوری و توکن را کامل وارد کنید.');
+          const newBundle = await buildBundle(db, state.teacherPassword, state.bundle.lookupSalt);
+          const api = 'https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) + '/contents/' + c.filePath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+          const hdr = { Authorization:'Bearer ' + c.token, Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' };
+          let sha = '';
+          const check = await fetch(api + '?ref=' + encodeURIComponent(c.branch), { headers:hdr });
+          if (check.ok) { const j = await check.json(); sha = j.sha || ''; }
+          const body = { message:'به‌روزرسانی نمرات رمزنگاری‌شده', content: utf8ToB64(JSON.stringify(newBundle, null, 2)), branch:c.branch };
+          if (sha) body.sha = sha;
+          const put = await fetch(api, { method:'PUT', headers: Object.assign({'Content-Type':'application/json'}, hdr), body: JSON.stringify(body) });
+          if (!put.ok) throw new Error('خطا در ذخیره روی گیت‌هاب (کد ' + put.status + '). دسترسی توکن را بررسی کنید.');
+          state.bundle = newBundle;
+          state.dirty = false;
+          state.ghStatus = 'نمرات رمزنگاری‌شده با موفقیت روی گیت‌هاب منتشر شد.';
+        } catch (err) {
+          state.ghError = err && err.message ? err.message : 'انتشار ناموفق بود.';
+        } finally {
+          state.ghBusy = false; renderTeacher();
+        }
+      });
+      document.getElementById('btn-dl-json').addEventListener('click', async function(){
+        const newBundle = await buildBundle(db, state.teacherPassword, state.bundle.lookupSalt);
+        state.bundle = newBundle; state.dirty = false;
+        downloadFile('data.json', JSON.stringify(newBundle, null, 2), 'application/json;charset=utf-8');
+        state.ghStatus = 'فایل data.json رمزنگاری‌شده دانلود شد.'; state.ghError = '';
+        renderTeacher();
+      });
+      document.getElementById('btn-dl-offline').addEventListener('click', async function(){
+        const newBundle = await buildBundle(db, state.teacherPassword, state.bundle.lookupSalt);
+        state.bundle = newBundle; state.dirty = false;
+        const doc = document.documentElement.cloneNode(true);
+        const old = doc.querySelector('#embedded-bundle');
+        if (old) old.remove();
+        const scr = document.createElement('script');
+        scr.id = 'embedded-bundle'; scr.type = 'application/json';
+        scr.textContent = JSON.stringify(newBundle).replace(/<\//g,'<\\/');
+        doc.querySelector('body').appendChild(scr);
+        downloadFile('grades-offline.html', '<!doctype html>\n' + doc.outerHTML, 'text/html;charset=utf-8');
+        state.ghStatus = 'نسخه تک‌فایل آفلاین با نمرات جدید دانلود شد.'; state.ghError = '';
+        renderTeacher();
+      });
+    }
+  }
+
+  document.getElementById('nav-student').addEventListener('click', function(){ state.mode='student'; render(); });
+  document.getElementById('nav-teacher').addEventListener('click', function(){ state.mode='teacher'; render(); });
+  document.getElementById('header-cta').addEventListener('click', function(){
+    if (state.mode==='teacher' && state.teacherDb) {
+      state.teacherDb = null; state.teacherPassword = ''; state.mode = 'student';
+    } else {
+      state.mode = 'teacher';
+    }
+    render();
+  });
+
+  async function init(){
+    try {
+      const emb = document.getElementById('embedded-bundle');
+      if (emb && emb.textContent.trim()) {
+        state.bundle = JSON.parse(emb.textContent);
+      } else {
+        const res = await fetch('./data.json?t=' + Date.now(), { cache:'no-store' });
+        if (!res.ok) throw new Error('فایل data.json پیدا نشد. مطمئن شوید در کنار index.html روی گیت‌هاب آپلود شده است.');
+        state.bundle = await res.json();
+      }
+      document.getElementById('app-loading').classList.add('hidden');
+      render();
+    } catch (err) {
+      document.getElementById('app-loading').classList.add('hidden');
+      const e = document.getElementById('app-error');
+      e.classList.remove('hidden');
+      e.innerHTML = '<div class="alert alert-error" style="margin:0;">' + esc(err && err.message ? err.message : 'خطا در بارگذاری اطلاعات.') + '</div>';
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
