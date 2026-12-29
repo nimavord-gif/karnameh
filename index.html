@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>کارنامه نوبت اول</title>
+<title>کارنامه پودمانی</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -308,6 +308,12 @@
         subjects: copyDb.subjects.map(function(s){
           return { id:s.id, name:s.name, maxScore:s.maxScore, weight:s.weight, score: st.scores && st.scores[s.id] !== undefined ? st.scores[s.id] : null };
         }),
+        plus: Number(st.plus || 0),
+        minus: Number(st.minus || 0),
+        plusValue: Number(copyDb.settings.plusValue != null ? copyDb.settings.plusValue : 0.5),
+        minusValue: Number(copyDb.settings.minusValue != null ? copyDb.settings.minusValue : 0.5),
+        plusMax: Number(copyDb.settings.plusMax != null ? copyDb.settings.plusMax : 5),
+        minusMax: Number(copyDb.settings.minusMax != null ? copyDb.settings.minusMax : 5),
         updatedAt: st.updatedAt || now
       };
       students[h] = await encryptJSON(view, code + ':' + pin);
@@ -434,7 +440,13 @@
     }
 
     const sv = state.studentView;
-    const avg = calcAvg20(sv.subjects);
+    const baseAvg = calcAvg20(sv.subjects);
+    const pCount = Number(sv.plus || 0);
+    const mCount = Number(sv.minus || 0);
+    const pVal = Number(sv.plusValue != null ? sv.plusValue : 0.5);
+    const mVal = Number(sv.minusValue != null ? sv.minusValue : 0.5);
+    const netDelta = (pCount * pVal) - (mCount * mVal);
+    const avg = baseAvg === null ? null : Math.max(0, Math.min(20, baseAvg + netDelta));
     const avgStatus = gradeStatus(avg, 20);
     const rows = sv.subjects.map(function(s){
       const st = gradeStatus(s.score, s.maxScore);
@@ -446,6 +458,16 @@
         '<td>' + (meta.allowAppeal ? '<button type="button" class="btn btn-secondary btn-appeal-sub" data-sub="' + esc(s.id) + '" style="padding:6px 12px; min-height:34px; font-size:12px;">اعتراض</button>' : '—') + '</td>' +
       '</tr>';
     }).join('');
+    const pmHtml =
+      '<div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; padding:12px 16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:10px; align-items:center; justify-content:space-between;">' +
+        '<div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center;">' +
+          '<div><span style="font-size:12px; color:var(--muted);">مثبت: </span><strong style="color:var(--teal);" class="tabular">+' + toFaDigits(pCount) + '</strong> <span style="font-size:11px; color:var(--muted);">(هر مثبت ' + toFaDigits(pVal) + '+)</span></div>' +
+          '<div><span style="font-size:12px; color:var(--muted);">منفی: </span><strong style="color:var(--danger);" class="tabular">-' + toFaDigits(mCount) + '</strong> <span style="font-size:11px; color:var(--muted);">(هر منفی ' + toFaDigits(mVal) + '-)</span></div>' +
+        '</div>' +
+        '<div style="font-size:13px; font-weight:600; color:' + (netDelta > 0 ? 'var(--teal)' : netDelta < 0 ? 'var(--danger)' : 'var(--muted)') + ';">' +
+          'اثر مثبت/منفی: <span class="tabular">' + (netDelta > 0 ? '+' : '') + fmtScore(netDelta) + '</span>' +
+        '</div>' +
+      '</div>';
 
     el.innerHTML =
       '<div class="card">' +
@@ -456,13 +478,14 @@
             '<div class="meta-line" style="margin-top:4px;"><span>کد دانش‌آموزی: ' + toFaDigits(sv.code) + '</span><span>·</span><span>آخرین ویرایش: ' + esc(fmtDate(sv.updatedAt)) + '</span></div>' +
           '</div>' +
           '<div style="text-align:left;">' +
-            '<div style="font-size:12px; color:var(--muted);">میانگین وزنی (از ۲۰)</div>' +
+            '<div style="font-size:12px; color:var(--muted);">نمره نهایی (با احتساب مثبت و منفی)</div>' +
             '<div class="tabular" style="font-size:32px; font-weight:700; line-height:1.15; color:' + avgStatus.color + ';">' + fmtScore(avg) + '</div>' +
-            '<div style="font-size:12px; font-weight:600; color:' + avgStatus.color + ';">' + avgStatus.label + '</div>' +
+            '<div style="font-size:12px; font-weight:600; color:' + avgStatus.color + ';">' + avgStatus.label + (netDelta !== 0 ? ' · پایه: ' + fmtScore(baseAvg) : '') + '</div>' +
           '</div>' +
         '</div>' +
+        pmHtml +
         '<div class="table-wrap" style="margin-top:16px;">' +
-          '<table><thead><tr><th>درس / ارزشیابی</th><th>نمره</th><th>وضعیت</th><th>بررسی</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+          '<table><thead><tr><th>پودمان / ارزشیابی</th><th>نمره</th><th>وضعیت</th><th>بررسی</th></tr></thead><tbody>' + rows + '</tbody></table>' +
         '</div>' +
         (sv.note ? '<div class="alert" style="margin-top:20px;"><strong>یادداشت معلم: </strong>' + esc(sv.note) + '</div>' : '') +
         '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:24px; padding-top:20px; border-top:1px solid var(--border);">' +
@@ -626,16 +649,38 @@
       const headCols = db.subjects.map(function(sub){
         return '<th>' + esc(sub.name) + ' <span style="font-weight:400;">(/' + toFaDigits(sub.maxScore) + ')</span></th>';
       }).join('');
+      const pVal = Number(db.settings.plusValue != null ? db.settings.plusValue : 0.5);
+      const mVal = Number(db.settings.minusValue != null ? db.settings.minusValue : 0.5);
+      const pMax = Number(db.settings.plusMax != null ? db.settings.plusMax : 5);
+      const mMax = Number(db.settings.minusMax != null ? db.settings.minusMax : 5);
       const rows = list.map(function(st){
         const cells = db.subjects.map(function(sub){
           const val = st.scores && st.scores[sub.id] !== null && st.scores[sub.id] !== undefined ? st.scores[sub.id] : '';
           return '<td><input type="number" step="0.25" min="0" max="' + sub.maxScore + '" class="score-input tabular" data-st="' + esc(st.id) + '" data-sub="' + esc(sub.id) + '" value="' + esc(val) + '" style="width:76px; padding:6px 8px; text-align:center;" /></td>';
         }).join('');
-        const avg = calcAvg20(db.subjects.map(function(sub){ return { score: st.scores ? st.scores[sub.id] : null, maxScore: sub.maxScore, weight: sub.weight }; }));
+        const baseAvg = calcAvg20(db.subjects.map(function(sub){ return { score: st.scores ? st.scores[sub.id] : null, maxScore: sub.maxScore, weight: sub.weight }; }));
+        const pCount = Number(st.plus || 0);
+        const mCount = Number(st.minus || 0);
+        const netDelta = (pCount * pVal) - (mCount * mVal);
+        const avg = baseAvg === null ? null : Math.max(0, Math.min(20, baseAvg + netDelta));
+        const pmCell =
+          '<td><div style="display:flex; flex-direction:column; gap:4px; align-items:center; min-width:118px;">' +
+            '<div style="display:flex; gap:4px; align-items:center;">' +
+              '<button type="button" class="btn btn-secondary btn-pm" data-st="' + esc(st.id) + '" data-kind="plus" data-delta="-1" style="padding:2px 7px; min-height:26px; font-size:12px;"' + (pCount<=0?' disabled':'') + '>−</button>' +
+              '<span class="tabular" style="min-width:34px; text-align:center; font-size:12px; font-weight:700; color:var(--teal);">+' + toFaDigits(pCount) + '</span>' +
+              '<button type="button" class="btn btn-teal btn-pm" data-st="' + esc(st.id) + '" data-kind="plus" data-delta="1" style="padding:2px 7px; min-height:26px; font-size:12px;"' + (pCount>=pMax?' disabled':'') + '>+</button>' +
+            '</div>' +
+            '<div style="display:flex; gap:4px; align-items:center;">' +
+              '<button type="button" class="btn btn-secondary btn-pm" data-st="' + esc(st.id) + '" data-kind="minus" data-delta="-1" style="padding:2px 7px; min-height:26px; font-size:12px;"' + (mCount<=0?' disabled':'') + '>−</button>' +
+              '<span class="tabular" style="min-width:34px; text-align:center; font-size:12px; font-weight:700; color:var(--danger);">−' + toFaDigits(mCount) + '</span>' +
+              '<button type="button" class="btn btn-danger btn-pm" data-st="' + esc(st.id) + '" data-kind="minus" data-delta="1" style="padding:2px 7px; min-height:26px; font-size:12px;"' + (mCount>=mMax?' disabled':'') + '>+</button>' +
+            '</div>' +
+          '</div></td>';
         return '<tr>' +
           '<td><div style="font-weight:600;">' + esc(st.fullName) + '</div><div style="font-size:12px; color:var(--muted);">کد ' + toFaDigits(st.code) + (st.className ? ' · ' + esc(st.className) : '') + ' · رمز: <span class="mono">' + esc(st.pin) + '</span></div></td>' +
           cells +
-          '<td class="tabular" style="font-weight:700;">' + fmtScore(avg) + '</td>' +
+          pmCell +
+          '<td class="tabular" style="font-weight:700;">' + fmtScore(avg) + (netDelta !== 0 ? '<div style="font-size:11px; font-weight:500; color:' + (netDelta>0?'var(--teal)':'var(--danger)') + ';">' + (netDelta>0?'+':'') + fmtScore(netDelta) + '</div>' : '') + '</td>' +
           '<td><div class="row-actions">' +
             '<button type="button" class="btn btn-secondary btn-copy-cred" data-st="' + esc(st.id) + '" style="padding:5px 10px; min-height:32px; font-size:12px;">کپی مشخصات</button>' +
             '<button type="button" class="btn btn-danger btn-del-st" data-st="' + esc(st.id) + '" style="padding:5px 10px; min-height:32px; font-size:12px;">حذف</button>' +
@@ -647,8 +692,8 @@
           '<input type="text" id="t-search" value="' + esc(state.search) + '" placeholder="جستجو بر اساس نام، کد یا کلاس…" style="max-width:300px;" />' +
           '<button type="button" class="btn btn-primary" id="btn-add-student">افزودن دانش‌آموز</button>' +
         '</div>' +
-        '<div class="table-wrap"><table><thead><tr><th>دانش‌آموز</th>' + headCols + '<th>میانگین</th><th>عملیات</th></tr></thead><tbody>' +
-        (rows || '<tr><td colspan="' + (db.subjects.length+3) + '" style="text-align:center; color:var(--muted); padding:28px;">دانش‌آموزی یافت نشد.</td></tr>') +
+        '<div class="table-wrap"><table><thead><tr><th>دانش‌آموز</th>' + headCols + '<th>مثبت / منفی</th><th>نمره نهایی</th><th>عملیات</th></tr></thead><tbody>' +
+        (rows || '<tr><td colspan="' + (db.subjects.length+4) + '" style="text-align:center; color:var(--muted); padding:28px;">دانش‌آموزی یافت نشد.</td></tr>') +
         '</tbody></table></div>';
     } else if (state.teacherTab === 'subjects') {
       const rows = db.subjects.map(function(sub){
@@ -674,6 +719,15 @@
         '<div class="field"><label>آیدی ایتای معلم (بدون @ یا کامل)</label><input type="text" id="set-eitaa" class="mono" value="' + esc(s.eitaaId) + '" placeholder="ostad_math" /></div>' +
         '<div class="field"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="set-allow" style="width:auto;" ' + (s.allowAppeal?'checked':'') + ' /> امکان ثبت اعتراض و ارسال به ایتا فعال باشد</label></div>' +
         '<div class="field"><label>پیام مهلت اعتراض</label><input type="text" id="set-deadline" value="' + esc(s.appealDeadline) + '" /></div>' +
+        '<div class="field" style="padding-top:16px; border-top:1px solid var(--border);">' +
+          '<div style="font-weight:700; margin-bottom:10px; font-size:15px;">تنظیمات مثبت و منفی</div>' +
+          '<div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));">' +
+            '<div class="field"><label>نمره اضافه‌شونده هر مثبت (+)</label><input type="number" step="0.25" min="0" id="set-pval" class="tabular" value="' + esc(s.plusValue != null ? s.plusValue : 0.5) + '" /></div>' +
+            '<div class="field"><label>نمره کسرشونده هر منفی (−)</label><input type="number" step="0.25" min="0" id="set-mval" class="tabular" value="' + esc(s.minusValue != null ? s.minusValue : 0.5) + '" /></div>' +
+            '<div class="field"><label>حداکثر تعداد مثبت (بازه)</label><input type="number" step="1" min="0" id="set-pmax" class="tabular" value="' + esc(s.plusMax != null ? s.plusMax : 5) + '" /></div>' +
+            '<div class="field"><label>حداکثر تعداد منفی (بازه)</label><input type="number" step="1" min="0" id="set-mmax" class="tabular" value="' + esc(s.minusMax != null ? s.minusMax : 5) + '" /></div>' +
+          '</div>' +
+        '</div>' +
         '<div class="field" style="padding-top:16px; border-top:1px solid var(--border);"><label>تغییر رمز عبور معلم (اختیاری)</label><input type="password" id="set-newpass" placeholder="برای بدون تغییر ماندن خالی بگذارید" /></div>' +
         '<button type="button" class="btn btn-primary" id="btn-save-settings">اعمال تنظیمات</button>';
     } else if (state.teacherTab === 'publish') {
@@ -735,6 +789,24 @@
           const v = inp.value.trim();
           st.scores = st.scores || {};
           st.scores[inp.getAttribute('data-sub')] = v === '' ? null : Number(v);
+          st.updatedAt = new Date().toISOString();
+          state.dirty = true;
+          renderTeacher();
+        });
+      });
+      el.querySelectorAll('.btn-pm').forEach(function(b){
+        b.addEventListener('click', function(){
+          const st = db.students.find(function(x){ return x.id===b.getAttribute('data-st'); });
+          if (!st) return;
+          const kind = b.getAttribute('data-kind');
+          const delta = Number(b.getAttribute('data-delta') || 0);
+          const pMax = Number(db.settings.plusMax != null ? db.settings.plusMax : 5);
+          const mMax = Number(db.settings.minusMax != null ? db.settings.minusMax : 5);
+          if (kind === 'plus') {
+            st.plus = Math.max(0, Math.min(pMax, Number(st.plus || 0) + delta));
+          } else {
+            st.minus = Math.max(0, Math.min(mMax, Number(st.minus || 0) + delta));
+          }
           st.updatedAt = new Date().toISOString();
           state.dirty = true;
           renderTeacher();
@@ -830,6 +902,10 @@
         db.settings.eitaaId = sanitizeEitaaId(document.getElementById('set-eitaa').value);
         db.settings.allowAppeal = document.getElementById('set-allow').checked;
         db.settings.appealDeadline = document.getElementById('set-deadline').value.trim();
+        db.settings.plusValue = Math.max(0, Number(document.getElementById('set-pval').value) || 0);
+        db.settings.minusValue = Math.max(0, Number(document.getElementById('set-mval').value) || 0);
+        db.settings.plusMax = Math.max(0, Math.floor(Number(document.getElementById('set-pmax').value) || 0));
+        db.settings.minusMax = Math.max(0, Math.floor(Number(document.getElementById('set-mmax').value) || 0));
         db.settings.isDemo = false;
         const np = document.getElementById('set-newpass').value.trim();
         if (np) state.teacherPassword = np;
