@@ -440,59 +440,55 @@
     }
 
     const sv = state.studentView;
-    const baseAvg = calcAvg20(sv.subjects);
     const pCount = Number(sv.plus || 0);
     const mCount = Number(sv.minus || 0);
-    const pVal = Number(sv.plusValue != null ? sv.plusValue : 0.5);
-    const mVal = Number(sv.minusValue != null ? sv.minusValue : 0.5);
-    const netDelta = (pCount * pVal) - (mCount * mVal);
-    const avg = baseAvg === null ? null : Math.max(0, Math.min(20, baseAvg + netDelta));
-    const avgStatus = gradeStatus(avg, 20);
+    const plusPerPoint = Math.max(1, Number(sv.plusValue != null ? sv.plusValue : 25));
+    const minusPenalty = Math.max(0, Number(sv.minusValue != null ? sv.minusValue : 2));
+    const effectivePlus = pCount - (mCount * minusPenalty);
+    const earnedPoints = effectivePlus >= plusPerPoint ? Math.floor(effectivePlus / plusPerPoint) : 0;
+    const remainder = effectivePlus >= 0 ? (effectivePlus % plusPerPoint) : 0;
+
     const rows = sv.subjects.map(function(s){
       const st = gradeStatus(s.score, s.maxScore);
       const pct = s.score != null && s.maxScore > 0 ? Math.max(0, Math.min(100, (s.score/s.maxScore)*100)) : 0;
       return '<tr>' +
-        '<td><div style="font-weight:600;">' + esc(s.name) + '</div><div style="font-size:12px; color:var(--muted);">ضریب ' + toFaDigits(s.weight) + ' · از ' + toFaDigits(s.maxScore) + '</div></td>' +
-        '<td class="tabular" style="font-weight:700; font-size:16px;">' + fmtScore(s.score) + '</td>' +
-        '<td style="min-width:140px;"><div style="font-size:12px; font-weight:600; color:' + st.color + ';">' + st.label + '</div><div class="progress"><div style="width:' + pct + '%; background:' + st.bar + ';"></div></div></td>' +
-        '<td>' + (meta.allowAppeal ? '<button type="button" class="btn btn-secondary btn-appeal-sub" data-sub="' + esc(s.id) + '" style="padding:6px 12px; min-height:34px; font-size:12px;">اعتراض</button>' : '—') + '</td>' +
+        '<td><div style="font-weight:600;">' + esc(s.name) + '</div><div style="font-size:12px; color:var(--muted);">نمره مستقل · از ' + toFaDigits(s.maxScore) + '</div></td>' +
+        '<td class="tabular" style="font-weight:700; font-size:16px;">' + (s.score === null || s.score === undefined ? '—' : fmtScore(s.score)) + '</td>' +
+        '<td style="min-width:140px;"><div style="font-size:12px; font-weight:600; color:' + st.color + ';">' + (s.score === null || s.score === undefined ? 'ثبت نشده' : st.label) + '</div><div class="progress"><div style="width:' + pct + '%; background:' + st.bar + ';"></div></div></td>' +
       '</tr>';
     }).join('');
+
     const pmHtml =
-      '<div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; padding:12px 16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:10px; align-items:center; justify-content:space-between;">' +
-        '<div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center;">' +
-          '<div><span style="font-size:12px; color:var(--muted);">مثبت: </span><strong style="color:var(--teal);" class="tabular">+' + toFaDigits(pCount) + '</strong> <span style="font-size:11px; color:var(--muted);">(هر مثبت ' + toFaDigits(pVal) + '+)</span></div>' +
-          '<div><span style="font-size:12px; color:var(--muted);">منفی: </span><strong style="color:var(--danger);" class="tabular">-' + toFaDigits(mCount) + '</strong> <span style="font-size:11px; color:var(--muted);">(هر منفی ' + toFaDigits(mVal) + '-)</span></div>' +
-        '</div>' +
-        '<div style="font-size:13px; font-weight:600; color:' + (netDelta > 0 ? 'var(--teal)' : netDelta < 0 ? 'var(--danger)' : 'var(--muted)') + ';">' +
-          'اثر مثبت/منفی: <span class="tabular">' + (netDelta > 0 ? '+' : '') + fmtScore(netDelta) + '</span>' +
-        '</div>' +
+      '<div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); margin-top:16px; padding:16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:10px;">' +
+        '<div><div style="font-size:12px; color:var(--muted);">تعداد مثبت</div><div class="tabular" style="font-size:20px; font-weight:700; color:var(--teal);">+' + toFaDigits(pCount) + '</div></div>' +
+        '<div><div style="font-size:12px; color:var(--muted);">تعداد منفی (هر منفی = −' + toFaDigits(minusPenalty) + ' مثبت)</div><div class="tabular" style="font-size:20px; font-weight:700; color:var(--danger);">−' + toFaDigits(mCount) + '</div></div>' +
+        '<div><div style="font-size:12px; color:var(--muted);">خالص مثبت</div><div class="tabular" style="font-size:20px; font-weight:700; color:' + (effectivePlus >= 0 ? 'var(--accent)' : 'var(--danger)') + ';">' + (effectivePlus >= 0 ? '+' : '−') + toFaDigits(Math.abs(effectivePlus)) + '</div></div>' +
+        '<div><div style="font-size:12px; color:var(--muted);">نمره از مثبت‌ها (هر ' + toFaDigits(plusPerPoint) + ' مثبت = ۱ نمره)</div><div class="tabular" style="font-size:20px; font-weight:700; color:var(--teal);">' + toFaDigits(earnedPoints) + ' نمره</div>' + (effectivePlus >= 0 ? '<div style="font-size:11px; color:var(--muted);">' + toFaDigits(remainder) + ' از ' + toFaDigits(plusPerPoint) + ' برای نمره بعدی</div>' : '') + '</div>' +
       '</div>';
 
     el.innerHTML =
       '<div class="card">' +
         '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; align-items:flex-start; padding-bottom:20px; border-bottom:1px solid var(--border);">' +
           '<div>' +
-            '<div class="meta-line" style="margin-bottom:4px;"><span>' + esc(meta.title) + '</span><span>·</span><span>' + esc(sv.className || meta.subtitle) + '</span></div>' +
+            '<div class="meta-line" style="margin-bottom:4px;"><span>' + esc(meta.title) + '</span>' + (meta.subtitle ? '<span>·</span><span>' + esc(meta.subtitle) + '</span>' : '') + '</div>' +
             '<h1 style="margin:0; font-size:24px;">' + esc(sv.fullName) + '</h1>' +
             '<div class="meta-line" style="margin-top:4px;"><span>کد دانش‌آموزی: ' + toFaDigits(sv.code) + '</span><span>·</span><span>آخرین ویرایش: ' + esc(fmtDate(sv.updatedAt)) + '</span></div>' +
           '</div>' +
           '<div style="text-align:left;">' +
-            '<div style="font-size:12px; color:var(--muted);">نمره نهایی (با احتساب مثبت و منفی)</div>' +
-            '<div class="tabular" style="font-size:32px; font-weight:700; line-height:1.15; color:' + avgStatus.color + ';">' + fmtScore(avg) + '</div>' +
-            '<div style="font-size:12px; font-weight:600; color:' + avgStatus.color + ';">' + avgStatus.label + (netDelta !== 0 ? ' · پایه: ' + fmtScore(baseAvg) : '') + '</div>' +
+            '<div style="font-size:12px; color:var(--muted);">هر پودمان نمره مستقل دارد</div>' +
+            '<div style="font-size:14px; font-weight:700; color:var(--accent); margin-top:4px;">' + toFaDigits(sv.subjects.length) + ' پودمان</div>' +
           '</div>' +
         '</div>' +
         pmHtml +
         '<div class="table-wrap" style="margin-top:16px;">' +
-          '<table><thead><tr><th>پودمان / ارزشیابی</th><th>نمره</th><th>وضعیت</th><th>بررسی</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+          '<table><thead><tr><th>پودمان</th><th>نمره مستقل</th><th>وضعیت</th></tr></thead><tbody>' + rows + '</tbody></table>' +
         '</div>' +
         (sv.note ? '<div class="alert" style="margin-top:20px;"><strong>یادداشت معلم: </strong>' + esc(sv.note) + '</div>' : '') +
         '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:24px; padding-top:20px; border-top:1px solid var(--border);">' +
           '<div class="row-actions">' +
             (meta.allowAppeal
-              ? '<button type="button" class="btn btn-primary" id="btn-appeal-all">ثبت اعتراض و ارسال در ایتا</button>'
-              : '<span style="font-size:13px; color:var(--muted);">مهلت ثبت اعتراض به پایان رسیده است.</span>') +
+              ? '<button type="button" class="btn btn-primary" id="btn-appeal-all">درخواست نمره مثبت و ارسال در ایتا</button>'
+              : '<span style="font-size:13px; color:var(--muted);">امکان ارسال درخواست غیرفعال است.</span>') +
           '</div>' +
           '<button type="button" class="btn btn-secondary" id="btn-st-logout">خروج از کارنامه</button>' +
         '</div>' +
@@ -503,83 +499,58 @@
       renderStudent();
     });
     const allBtn = document.getElementById('btn-appeal-all');
-    if (allBtn) allBtn.addEventListener('click', function(){ openAppealModal(''); });
-    el.querySelectorAll('.btn-appeal-sub').forEach(function(b){
-      b.addEventListener('click', function(){ openAppealModal(b.getAttribute('data-sub')); });
-    });
+    if (allBtn) allBtn.addEventListener('click', function(){ openAppealModal(); });
   }
 
-  function openAppealModal(initialSubjectId){
+  function openAppealModal(){
     const sv = state.studentView;
     const meta = state.bundle.meta;
-    const avg = calcAvg20(sv.subjects);
+    const pCount = Number(sv.plus || 0);
+    const mCount = Number(sv.minus || 0);
+    const plusPerPoint = Math.max(1, Number(sv.plusValue != null ? sv.plusValue : 25));
+    const minusPenalty = Math.max(0, Number(sv.minusValue != null ? sv.minusValue : 2));
+    const effectivePlus = pCount - (mCount * minusPenalty);
+    const earnedPoints = effectivePlus >= plusPerPoint ? Math.floor(effectivePlus / plusPerPoint) : 0;
     const root = document.getElementById('modal-root');
     root.classList.remove('hidden');
-
-    function buildMsg(subId, reason){
-      const sub = sv.subjects.find(function(x){ return x.id === subId; }) || null;
-      const lines = [
-        'با سلام و احترام',
-        'درخواست بررسی و اعتراض به نمره — ' + meta.title,
-        '',
-        'نام و نام خانوادگی: ' + sv.fullName,
-        'کد دانش‌آموزی: ' + toFaDigits(sv.code)
-      ];
-      if (sv.className) lines.push('کلاس: ' + sv.className);
-      if (sub) {
-        lines.push('عنوان درس/ارزشیابی: ' + sub.name);
-        lines.push('نمره ثبت‌شده: ' + fmtScore(sub.score) + ' از ' + toFaDigits(sub.maxScore));
-      } else {
-        lines.push('موضوع: اعتراض کلی به کارنامه');
-        if (avg !== null) lines.push('میانگین ثبت‌شده: ' + fmtScore(avg) + ' از ۲۰');
-      }
-      lines.push('', 'شرح اعتراض:', (reason||'').trim() || '(توضیحی وارد نشده است)', '', 'تاریخ ارسال: ' + fmtDate(new Date().toISOString()));
-      return lines.join('\n');
-    }
-
-    const opts = '<option value="">اعتراض کلی به کارنامه</option>' +
-      sv.subjects.map(function(s){
-        return '<option value="' + esc(s.id) + '"' + (s.id===initialSubjectId?' selected':'') + '>' + esc(s.name) + ' (' + fmtScore(s.score) + ' از ' + toFaDigits(s.maxScore) + ')</option>';
-      }).join('');
     const link = eitaaUrl(meta.eitaaId);
 
     root.innerHTML =
       '<div class="modal-backdrop" id="ap-bg">' +
         '<div class="modal">' +
-          '<h2 style="margin:0 0 6px; font-size:20px;">ثبت اعتراض و ارسال در ایتا</h2>' +
-          '<div style="font-size:13px; color:var(--muted); margin-bottom:16px;">متن اعتراض به‌صورت خودکار کپی می‌شود و صفحه چت معلم در ایتا باز خواهد شد.</div>' +
+          '<h2 style="margin:0 0 6px; font-size:20px;">درخواست تبدیل مثبت به نمره</h2>' +
+          '<div style="font-size:13px; color:var(--muted); margin-bottom:14px;">متن دلخواه خود را بنویسید؛ دقیقاً همین متن کپی می‌شود تا در ایتا برای معلم ارسال کنید.</div>' +
+          '<div class="alert" style="margin-bottom:14px; font-size:13px;">خالص مثبت شما: <strong>' + toFaDigits(effectivePlus) + '</strong> · قابل تبدیل: <strong>' + toFaDigits(earnedPoints) + ' نمره</strong> (هر ' + toFaDigits(plusPerPoint) + ' مثبت = ۱ نمره)</div>' +
           '<div id="ap-status"></div>' +
-          '<div class="field"><label for="ap-sub">موضوع اعتراض</label><select id="ap-sub">' + opts + '</select></div>' +
-          '<div class="field"><label for="ap-reason">دلیل و توضیح اعتراض</label><textarea id="ap-reason" rows="3" placeholder="لطفاً شماره سؤال یا بخش مورد نظر را دقیق بنویسید…"></textarea></div>' +
-          '<div class="field"><label for="ap-preview">پیش‌نمایش متن آماده برای ایتا</label><textarea id="ap-preview" rows="8" style="font-size:13px; background:var(--surface-muted);"></textarea></div>' +
+          '<div class="field"><label for="ap-text">متن درخواست شما</label><textarea id="ap-text" rows="5" placeholder="مثلاً: سلام استاد، من ' + toFaDigits(effectivePlus) + ' تا مثبت دارم، لطفاً یک نمره به پودمان دوم اضافه کنید."></textarea></div>' +
           (!link ? '<div class="alert alert-warn">آیدی ایتای معلم هنوز تنظیم نشده است؛ می‌توانید متن را کپی و برای معلم ارسال کنید.</div>' : '') +
           '<div class="row-actions" style="justify-content:space-between; margin-top:16px;">' +
             '<div class="row-actions">' +
-              '<button type="button" class="btn btn-teal" id="ap-send">' + (link ? 'کپی متن و رفتن به ایتا' : 'کپی متن اعتراض') + '</button>' +
-              (link ? '<a class="btn btn-secondary" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">باز کردن مستقیم ایتا</a>' : '') +
+              '<button type="button" class="btn btn-teal" id="ap-send">' + (link ? 'کپی متن و رفتن به ایتا' : 'کپی متن') + '</button>' +
+              (link ? '<a class="btn btn-secondary" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">باز کردن ایتا</a>' : '') +
             '</div>' +
             '<button type="button" class="btn btn-secondary" id="ap-close">بستن</button>' +
           '</div>' +
         '</div>' +
       '</div>';
 
-    const subEl = document.getElementById('ap-sub');
-    const reasonEl = document.getElementById('ap-reason');
-    const prevEl = document.getElementById('ap-preview');
+    const textEl = document.getElementById('ap-text');
     const statusEl = document.getElementById('ap-status');
-    function refresh(){ prevEl.value = buildMsg(subEl.value, reasonEl.value); }
-    refresh();
-    subEl.addEventListener('change', refresh);
-    reasonEl.addEventListener('input', refresh);
 
     document.getElementById('ap-close').addEventListener('click', closeModal);
     document.getElementById('ap-bg').addEventListener('click', function(e){ if (e.target.id==='ap-bg') closeModal(); });
     document.getElementById('ap-send').addEventListener('click', async function(){
-      const copied = await copyText(prevEl.value);
+      const msg = (textEl.value || '').trim();
+      if (!msg) {
+        statusEl.innerHTML = '<div class="alert alert-warn">لطفاً ابتدا متن درخواست خود را بنویسید.</div>';
+        textEl.focus();
+        return;
+      }
+      const copied = await copyText(msg);
       if (copied) {
-        statusEl.innerHTML = '<div class="alert alert-ok">متن اعتراض با موفقیت کپی شد. اکنون در صفحه چت ایتا آن را Paste و ارسال کنید.</div>';
+        statusEl.innerHTML = '<div class="alert alert-ok">متن شما کپی شد. اکنون در چت ایتا آن را Paste و ارسال کنید.</div>';
       } else {
-        prevEl.focus(); prevEl.select();
+        textEl.focus(); textEl.select();
         statusEl.innerHTML = '<div class="alert alert-warn">متن انتخاب شد؛ آن را کپی کنید و در ایتا ارسال نمایید.</div>';
       }
       if (link) {
@@ -649,20 +620,19 @@
       const headCols = db.subjects.map(function(sub){
         return '<th>' + esc(sub.name) + ' <span style="font-weight:400;">(/' + toFaDigits(sub.maxScore) + ')</span></th>';
       }).join('');
-      const pVal = Number(db.settings.plusValue != null ? db.settings.plusValue : 0.5);
-      const mVal = Number(db.settings.minusValue != null ? db.settings.minusValue : 0.5);
-      const pMax = Number(db.settings.plusMax != null ? db.settings.plusMax : 5);
-      const mMax = Number(db.settings.minusMax != null ? db.settings.minusMax : 5);
+      const plusPerPoint = Math.max(1, Number(db.settings.plusValue != null ? db.settings.plusValue : 25));
+      const minusPenalty = Math.max(0, Number(db.settings.minusValue != null ? db.settings.minusValue : 2));
+      const pMax = Number(db.settings.plusMax != null ? db.settings.plusMax : 100);
+      const mMax = Number(db.settings.minusMax != null ? db.settings.minusMax : 50);
       const rows = list.map(function(st){
         const cells = db.subjects.map(function(sub){
           const val = st.scores && st.scores[sub.id] !== null && st.scores[sub.id] !== undefined ? st.scores[sub.id] : '';
           return '<td><input type="number" step="0.25" min="0" max="' + sub.maxScore + '" class="score-input tabular" data-st="' + esc(st.id) + '" data-sub="' + esc(sub.id) + '" value="' + esc(val) + '" style="width:76px; padding:6px 8px; text-align:center;" /></td>';
         }).join('');
-        const baseAvg = calcAvg20(db.subjects.map(function(sub){ return { score: st.scores ? st.scores[sub.id] : null, maxScore: sub.maxScore, weight: sub.weight }; }));
         const pCount = Number(st.plus || 0);
         const mCount = Number(st.minus || 0);
-        const netDelta = (pCount * pVal) - (mCount * mVal);
-        const avg = baseAvg === null ? null : Math.max(0, Math.min(20, baseAvg + netDelta));
+        const effectivePlus = pCount - (mCount * minusPenalty);
+        const earnedPoints = effectivePlus >= plusPerPoint ? Math.floor(effectivePlus / plusPerPoint) : 0;
         const pmCell =
           '<td><div style="display:flex; flex-direction:column; gap:4px; align-items:center; min-width:118px;">' +
             '<div style="display:flex; gap:4px; align-items:center;">' +
@@ -680,7 +650,7 @@
           '<td><div style="font-weight:600;">' + esc(st.fullName) + '</div><div style="font-size:12px; color:var(--muted);">کد ' + toFaDigits(st.code) + (st.className ? ' · ' + esc(st.className) : '') + ' · رمز: <span class="mono">' + esc(st.pin) + '</span></div></td>' +
           cells +
           pmCell +
-          '<td class="tabular" style="font-weight:700;">' + fmtScore(avg) + (netDelta !== 0 ? '<div style="font-size:11px; font-weight:500; color:' + (netDelta>0?'var(--teal)':'var(--danger)') + ';">' + (netDelta>0?'+':'') + fmtScore(netDelta) + '</div>' : '') + '</td>' +
+          '<td class="tabular" style="font-weight:700;">' + (effectivePlus >= 0 ? '+' : '−') + toFaDigits(Math.abs(effectivePlus)) + '<div style="font-size:11px; font-weight:600; color:var(--teal);">' + toFaDigits(earnedPoints) + ' نمره</div></td>' +
           '<td><div class="row-actions">' +
             '<button type="button" class="btn btn-secondary btn-copy-cred" data-st="' + esc(st.id) + '" style="padding:5px 10px; min-height:32px; font-size:12px;">کپی مشخصات</button>' +
             '<button type="button" class="btn btn-danger btn-del-st" data-st="' + esc(st.id) + '" style="padding:5px 10px; min-height:32px; font-size:12px;">حذف</button>' +
@@ -692,7 +662,7 @@
           '<input type="text" id="t-search" value="' + esc(state.search) + '" placeholder="جستجو بر اساس نام، کد یا کلاس…" style="max-width:300px;" />' +
           '<button type="button" class="btn btn-primary" id="btn-add-student">افزودن دانش‌آموز</button>' +
         '</div>' +
-        '<div class="table-wrap"><table><thead><tr><th>دانش‌آموز</th>' + headCols + '<th>مثبت / منفی</th><th>نمره نهایی</th><th>عملیات</th></tr></thead><tbody>' +
+        '<div class="table-wrap"><table><thead><tr><th>دانش‌آموز</th>' + headCols + '<th>مثبت / منفی</th><th>خالص مثبت / نمره</th><th>عملیات</th></tr></thead><tbody>' +
         (rows || '<tr><td colspan="' + (db.subjects.length+4) + '" style="text-align:center; color:var(--muted); padding:28px;">دانش‌آموزی یافت نشد.</td></tr>') +
         '</tbody></table></div>';
     } else if (state.teacherTab === 'subjects') {
@@ -722,10 +692,10 @@
         '<div class="field" style="padding-top:16px; border-top:1px solid var(--border);">' +
           '<div style="font-weight:700; margin-bottom:10px; font-size:15px;">تنظیمات مثبت و منفی</div>' +
           '<div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));">' +
-            '<div class="field"><label>نمره اضافه‌شونده هر مثبت (+)</label><input type="number" step="0.25" min="0" id="set-pval" class="tabular" value="' + esc(s.plusValue != null ? s.plusValue : 0.5) + '" /></div>' +
-            '<div class="field"><label>نمره کسرشونده هر منفی (−)</label><input type="number" step="0.25" min="0" id="set-mval" class="tabular" value="' + esc(s.minusValue != null ? s.minusValue : 0.5) + '" /></div>' +
-            '<div class="field"><label>حداکثر تعداد مثبت (بازه)</label><input type="number" step="1" min="0" id="set-pmax" class="tabular" value="' + esc(s.plusMax != null ? s.plusMax : 5) + '" /></div>' +
-            '<div class="field"><label>حداکثر تعداد منفی (بازه)</label><input type="number" step="1" min="0" id="set-mmax" class="tabular" value="' + esc(s.minusMax != null ? s.minusMax : 5) + '" /></div>' +
+            '<div class="field"><label>تعداد مثبت برای هر ۱ نمره</label><input type="number" step="1" min="1" id="set-pval" class="tabular" value="' + esc(s.plusValue != null ? s.plusValue : 25) + '" /></div>' +
+            '<div class="field"><label>تعداد مثبت کسرشونده با هر منفی</label><input type="number" step="1" min="0" id="set-mval" class="tabular" value="' + esc(s.minusValue != null ? s.minusValue : 2) + '" /></div>' +
+            '<div class="field"><label>حداکثر تعداد مثبت (بازه)</label><input type="number" step="1" min="0" id="set-pmax" class="tabular" value="' + esc(s.plusMax != null ? s.plusMax : 100) + '" /></div>' +
+            '<div class="field"><label>حداکثر تعداد منفی (بازه)</label><input type="number" step="1" min="0" id="set-mmax" class="tabular" value="' + esc(s.minusMax != null ? s.minusMax : 50) + '" /></div>' +
           '</div>' +
         '</div>' +
         '<div class="field" style="padding-top:16px; border-top:1px solid var(--border);"><label>تغییر رمز عبور معلم (اختیاری)</label><input type="password" id="set-newpass" placeholder="برای بدون تغییر ماندن خالی بگذارید" /></div>' +
