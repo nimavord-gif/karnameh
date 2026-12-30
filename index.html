@@ -16,8 +16,8 @@
       radial-gradient(circle at 12% 88%, rgba(37, 99, 235, 0.12) 0%, transparent 46%),
       radial-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1px);
     --bg-size: auto, auto, auto, 28px 28px;
-    --header-bg: rgba(6, 10, 20, 0.76);
-    --surface: rgba(13, 19, 34, 0.84);
+    --header-bg: rgba(6, 10, 20, 0.94);
+    --surface: #0d1322;
     --surface-muted: rgba(56, 189, 248, 0.05);
     --input-bg: rgba(7, 12, 24, 0.82);
     --border: rgba(148, 163, 184, 0.14);
@@ -63,18 +63,15 @@
     background-color: var(--bg);
     background-image: var(--bg-grad);
     background-size: var(--bg-size);
-    background-attachment: fixed;
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat;
     color: var(--text);
     font-family: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
-    transition: background-color .2s ease, color .2s ease;
   }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
   header {
     background: var(--header-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
     position: sticky; top: 0; z-index: 30;
   }
@@ -111,10 +108,9 @@
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     border-radius: 999px; padding: 10px 20px; font: inherit; font-size: 14px; font-weight: 600;
-    border: 1px solid transparent; cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s, opacity .15s, transform .1s;
+    border: 1px solid transparent; cursor: pointer; transition: background .15s, border-color .15s, opacity .15s;
     white-space: nowrap; text-decoration: none; min-height: 40px;
   }
-  .btn:active { transform: scale(0.98); }
   .btn-primary {
     background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff;
     box-shadow: var(--shadow-btn);
@@ -141,8 +137,6 @@
   main { padding: 32px 0 64px; }
   .card {
     background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border);
     border-radius: 18px;
     padding: 24px;
@@ -198,8 +192,7 @@
     box-shadow: 0 2px 12px rgba(37, 99, 235, 0.28);
   }
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(2, 6, 18, 0.72);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    position: fixed; inset: 0; background: rgba(2, 6, 18, 0.78);
     display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60;
   }
   .modal {
