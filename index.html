@@ -132,6 +132,23 @@
   }
   .step-item { padding: 16px 0; border-bottom: 1px solid var(--border); }
   .step-item:last-child { border-bottom: none; }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 12px; }
+    .topbar { height: auto; min-height: 56px; flex-wrap: wrap; padding: 10px 0; gap: 10px; }
+    .brand { font-size: 16px; }
+    nav { gap: 14px; }
+    .nav-link { font-size: 13px; }
+    #header-cta { padding: 6px 12px; min-height: 34px; font-size: 12px; }
+    main { padding: 18px 0 40px; }
+    .card { padding: 16px; border-radius: 10px; }
+    .tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .tab { text-align: center; padding: 8px 6px; font-size: 12px; }
+    table th, table td { padding: 10px 8px; font-size: 13px; }
+    .row-actions { width: 100%; }
+    .row-actions .btn { flex: 1 1 auto; }
+    .modal { padding: 16px; border-radius: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -361,12 +378,19 @@
     setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
   }
   function loadGhConfig(){
+    const defaults = { owner:'nimavord-gif', repo:'karnameh', branch:'main', filePath:'data.json', token:'' };
     try {
       const raw = localStorage.getItem(GH_STORAGE_KEY);
-      if (!raw) return { owner:'', repo:'', branch:'main', filePath:'data.json', token:'' };
+      if (!raw) return defaults;
       const p = JSON.parse(raw);
-      return { owner:p.owner||'', repo:p.repo||'', branch:p.branch||'main', filePath:p.filePath||'data.json', token:p.token||'' };
-    } catch { return { owner:'', repo:'', branch:'main', filePath:'data.json', token:'' }; }
+      return {
+        owner: p.owner || defaults.owner,
+        repo: p.repo || defaults.repo,
+        branch: p.branch || defaults.branch,
+        filePath: p.filePath || defaults.filePath,
+        token: p.token || ''
+      };
+    } catch { return defaults; }
   }
   function saveGhConfig(c){ localStorage.setItem(GH_STORAGE_KEY, JSON.stringify(c)); }
 
@@ -465,11 +489,16 @@
     }).join('');
 
     const pmHtml =
-      '<div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); margin-top:16px; padding:16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:10px;">' +
-        '<div><div style="font-size:12px; color:var(--muted);">تعداد مثبت</div><div class="tabular" style="font-size:20px; font-weight:700; color:var(--teal);">+' + toFaDigits(pCount) + '</div></div>' +
-        '<div><div style="font-size:12px; color:var(--muted);">تعداد منفی (هر منفی = −' + toFaDigits(minusPenalty) + ' مثبت)</div><div class="tabular" style="font-size:20px; font-weight:700; color:var(--danger);">−' + toFaDigits(mCount) + '</div></div>' +
-        '<div><div style="font-size:12px; color:var(--muted);">خالص مثبت</div><div class="tabular" style="font-size:20px; font-weight:700; color:' + (effectivePlus >= 0 ? 'var(--accent)' : 'var(--danger)') + ';">' + (effectivePlus >= 0 ? '+' : '−') + toFaDigits(Math.abs(effectivePlus)) + '</div></div>' +
-        '<div><div style="font-size:12px; color:var(--muted);">نمره از مثبت‌ها (هر ' + toFaDigits(plusPerPoint) + ' مثبت = ۱ نمره)</div><div class="tabular" style="font-size:20px; font-weight:700; color:var(--teal);">' + toFaDigits(earnedPoints) + ' نمره</div>' + (effectivePlus >= 0 ? '<div style="font-size:11px; color:var(--muted);">' + toFaDigits(remainder) + ' از ' + toFaDigits(plusPerPoint) + ' برای نمره بعدی</div>' : '') + '</div>' +
+      '<div class="table-wrap" style="margin-top:16px;">' +
+        '<table>' +
+          '<thead><tr><th>وضعیت مثبت و منفی</th><th style="width:120px; text-align:center;">مقدار</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td>تعداد مثبت</td><td class="tabular" style="text-align:center; font-weight:700; color:var(--teal);">+' + toFaDigits(pCount) + '</td></tr>' +
+            '<tr><td>تعداد منفی <span style="font-size:12px; color:var(--muted);">(هر منفی = −' + toFaDigits(minusPenalty) + ' مثبت)</span></td><td class="tabular" style="text-align:center; font-weight:700; color:var(--danger);">−' + toFaDigits(mCount) + '</td></tr>' +
+            '<tr><td>خالص مثبت</td><td class="tabular" style="text-align:center; font-weight:700; color:' + (effectivePlus >= 0 ? 'var(--accent)' : 'var(--danger)') + ';">' + (effectivePlus >= 0 ? '+' : '−') + toFaDigits(Math.abs(effectivePlus)) + '</td></tr>' +
+            '<tr><td>نمره از مثبت‌ها <span style="font-size:12px; color:var(--muted);">(هر ' + toFaDigits(plusPerPoint) + ' مثبت = ۱ نمره)</span></td><td class="tabular" style="text-align:center; font-weight:700; color:var(--teal);">' + toFaDigits(earnedPoints) + ' نمره' + (effectivePlus >= 0 ? '<div style="font-size:11px; font-weight:400; color:var(--muted);">' + toFaDigits(remainder) + ' از ' + toFaDigits(plusPerPoint) + '</div>' : '') + '</td></tr>' +
+          '</tbody>' +
+        '</table>' +
       '</div>';
 
     el.innerHTML =
