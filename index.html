@@ -429,7 +429,7 @@
         minus: Number(st.minus || 0),
         plusValue: Number(copyDb.settings.plusValue != null ? copyDb.settings.plusValue : 25),
         minusValue: Number(copyDb.settings.minusValue != null ? copyDb.settings.minusValue : 2),
-        plusMax: Number(copyDb.settings.plusMax != null ? copyDb.settings.plusMax : 100),
+        plusMax: Number(copyDb.settings.plusMax != null ? copyDb.settings.plusMax : 2000),
         minusMax: Number(copyDb.settings.minusMax != null ? copyDb.settings.minusMax : 50),
         activePlusSubjectId: copyDb.settings.activePlusSubjectId || '',
         activePlusSubjectName: (copyDb.subjects.find(function(x){ return x.id === copyDb.settings.activePlusSubjectId; }) || {}).name || '',
@@ -593,7 +593,7 @@
         '<table>' +
           '<thead><tr><th>وضعیت مثبت و منفی</th><th style="width:120px; text-align:center;">مقدار</th></tr></thead>' +
           '<tbody>' +
-            '<tr><td>تعداد مثبت</td><td class="tabular" style="text-align:center; font-weight:700; color:var(--teal);">+' + toFaDigits(pCount) + '</td></tr>' +
+            '<tr><td>تعداد مثبت</td><td class="tabular" style="text-align:center; font-weight:700; color:' + (pCount > 0 ? 'var(--teal)' : pCount < 0 ? 'var(--danger)' : 'var(--muted)') + ';">' + (pCount > 0 ? '+' : pCount < 0 ? '−' : '') + toFaDigits(Math.abs(pCount)) + '</td></tr>' +
             '<tr><td>تعداد منفی <span style="font-size:12px; color:var(--muted);">(هر منفی = −' + toFaDigits(minusPenalty) + ' مثبت)</span></td><td class="tabular" style="text-align:center; font-weight:700; color:var(--danger);">−' + toFaDigits(mCount) + '</td></tr>' +
             '<tr><td>خالص مثبت</td><td class="tabular" style="text-align:center; font-weight:700; color:' + (effectivePlus >= 0 ? 'var(--accent)' : 'var(--danger)') + ';">' + (effectivePlus >= 0 ? '+' : '−') + toFaDigits(Math.abs(effectivePlus)) + '</td></tr>' +
             '<tr><td>نمره از مثبت‌ها <span style="font-size:12px; color:var(--muted);">(هر ' + toFaDigits(plusPerPoint) + ' مثبت = ۱ نمره)</span></td><td class="tabular" style="text-align:center; font-weight:700; color:var(--teal);">' + toFaDigits(earnedPoints) + ' نمره' + (effectivePlus >= 0 ? '<div style="font-size:11px; font-weight:400; color:var(--muted);">' + toFaDigits(remainder) + ' از ' + toFaDigits(plusPerPoint) + '</div>' : '') + '</td></tr>' +
@@ -759,7 +759,7 @@
       }).join('');
       const plusPerPoint = Math.max(1, Number(db.settings.plusValue != null ? db.settings.plusValue : 25));
       const minusPenalty = Math.max(0, Number(db.settings.minusValue != null ? db.settings.minusValue : 2));
-      const pMax = Number(db.settings.plusMax != null ? db.settings.plusMax : 100);
+      const pMax = Number(db.settings.plusMax != null ? db.settings.plusMax : 2000);
       const mMax = Number(db.settings.minusMax != null ? db.settings.minusMax : 50);
       const rows = list.map(function(st){
         const cells = db.subjects.map(function(sub){
@@ -771,8 +771,8 @@
         const effectivePlus = pCount - (mCount * minusPenalty);
         const earnedPoints = effectivePlus >= plusPerPoint ? Math.floor(effectivePlus / plusPerPoint) : 0;
         const pmCell =
-          '<td><div style="display:flex; gap:6px; align-items:center; justify-content:center; min-width:130px;">' +
-            '<label style="display:flex; flex-direction:column; align-items:center; font-size:10px; color:var(--teal); gap:2px;">مثبت<input type="number" min="0" max="' + pMax + '" step="1" class="pm-input tabular" data-st="' + esc(st.id) + '" data-kind="plus" value="' + esc(pCount) + '" style="width:58px; padding:4px 6px; text-align:center;" /></label>' +
+          '<td><div style="display:flex; gap:6px; align-items:center; justify-content:center; min-width:142px;">' +
+            '<label style="display:flex; flex-direction:column; align-items:center; font-size:10px; color:var(--teal); gap:2px;">مثبت<input type="number" min="-' + pMax + '" max="' + pMax + '" step="1" class="pm-input tabular" data-st="' + esc(st.id) + '" data-kind="plus" value="' + esc(pCount) + '" style="width:68px; padding:4px 6px; text-align:center;" /></label>' +
             '<label style="display:flex; flex-direction:column; align-items:center; font-size:10px; color:var(--danger); gap:2px;">منفی<input type="number" min="0" max="' + mMax + '" step="1" class="pm-input tabular" data-st="' + esc(st.id) + '" data-kind="minus" value="' + esc(mCount) + '" style="width:58px; padding:4px 6px; text-align:center;" /></label>' +
           '</div></td>';
         return '<tr>' +
@@ -826,7 +826,7 @@
           '<div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));">' +
             '<div class="field"><label>تعداد مثبت برای هر ۱ نمره</label><input type="number" step="1" min="1" id="set-pval" class="tabular" value="' + esc(s.plusValue != null ? s.plusValue : 25) + '" /></div>' +
             '<div class="field"><label>تعداد مثبت کسرشونده با هر منفی</label><input type="number" step="1" min="0" id="set-mval" class="tabular" value="' + esc(s.minusValue != null ? s.minusValue : 2) + '" /></div>' +
-            '<div class="field"><label>حداکثر تعداد مثبت (بازه)</label><input type="number" step="1" min="0" id="set-pmax" class="tabular" value="' + esc(s.plusMax != null ? s.plusMax : 100) + '" /></div>' +
+            '<div class="field"><label>حداکثر تعداد مثبت (بازه)</label><input type="number" step="1" min="0" id="set-pmax" class="tabular" value="' + esc(s.plusMax != null ? s.plusMax : 2000) + '" /></div>' +
             '<div class="field"><label>حداکثر تعداد منفی (بازه)</label><input type="number" step="1" min="0" id="set-mmax" class="tabular" value="' + esc(s.minusMax != null ? s.minusMax : 50) + '" /></div>' +
           '</div>' +
         '</div>' +
@@ -901,13 +901,13 @@
           const st = db.students.find(function(x){ return x.id===inp.getAttribute('data-st'); });
           if (!st) return;
           const kind = inp.getAttribute('data-kind');
-          const pMax = Number(db.settings.plusMax != null ? db.settings.plusMax : 100);
+          const pMax = Number(db.settings.plusMax != null ? db.settings.plusMax : 2000);
           const mMax = Number(db.settings.minusMax != null ? db.settings.minusMax : 50);
-          const val = Math.max(0, Math.floor(Number(inp.value) || 0));
+          const rawVal = Math.trunc(Number(inp.value) || 0);
           if (kind === 'plus') {
-            st.plus = Math.min(pMax, val);
+            st.plus = Math.max(-pMax, Math.min(pMax, rawVal));
           } else {
-            st.minus = Math.min(mMax, val);
+            st.minus = Math.max(0, Math.min(mMax, rawVal));
           }
           st.updatedAt = new Date().toISOString();
           state.dirty = true;
