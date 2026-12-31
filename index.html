@@ -776,6 +776,7 @@
           '<td class="tabular" style="font-weight:700;">' + (effectivePlus >= 0 ? '+' : '−') + toFaDigits(Math.abs(effectivePlus)) + '<div style="font-size:11px; font-weight:600; color:var(--teal);">' + toFaDigits(earnedPoints) + ' نمره</div></td>' +
           '<td><div class="row-actions">' +
             '<button type="button" class="btn btn-secondary btn-copy-cred" data-st="' + esc(st.id) + '" style="padding:5px 10px; min-height:32px; font-size:12px;">کپی مشخصات</button>' +
+            (db.baseline && db.baseline[st.id] ? '<button type="button" class="btn btn-secondary btn-reset-st" data-st="' + esc(st.id) + '" style="padding:5px 10px; min-height:32px; font-size:12px;" title="بازگشت به نمره و مثبت اولیه">بازگشت</button>' : '') +
             '<button type="button" class="btn btn-danger btn-del-st" data-st="' + esc(st.id) + '" style="padding:5px 10px; min-height:32px; font-size:12px;">حذف</button>' +
           '</div></td>' +
         '</tr>';
@@ -804,15 +805,15 @@
       }).join('');
       body =
         '<div style="max-width:680px;">' +
-          '<h3 style="margin:0 0 6px; font-size:17px;">ماشین‌حساب تبدیل مثبت به نمره (عدد صحیح)</h3>' +
-          '<p style="margin:0 0 18px; font-size:13px; color:var(--muted);">هر <strong>' + toFaDigits(plusPerPoint) + '</strong> مثبت خالص = <strong>۱ نمره کامل</strong> (هر منفی = −' + toFaDigits(minusPenalty) + ' مثبت).</p>' +
+          '<h3 style="margin:0 0 6px; font-size:17px;">ماشین‌حساب تبدیل مثبت به نمره</h3>' +
+          '<p style="margin:0 0 18px; font-size:13px; color:var(--muted);">هر <strong>' + toFaDigits(plusPerPoint) + '</strong> مثبت خالص = <strong>۱ نمره</strong> · اعداد اعشاری (مثل ۰.۲۵ و ۰.۵) هم مجاز است.</p>' +
           '<div id="calc-msg"></div>' +
           '<div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));">' +
             '<div class="field"><label for="calc-st">دانش‌آموز</label><select id="calc-st">' + stOpts + '</select></div>' +
             '<div class="field"><label for="calc-sub">پودمان</label><select id="calc-sub">' + subOpts + '</select></div>' +
           '</div>' +
           '<div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-bottom:16px;">' +
-            '<div class="field" style="margin:0; flex:1 1 160px;"><label for="calc-target">نمره هدف (عدد صحیح)</label><input type="number" id="calc-target" class="tabular" step="1" min="0" value="20" /></div>' +
+            '<div class="field" style="margin:0; flex:1 1 160px;"><label for="calc-target">نمره هدف</label><input type="number" id="calc-target" class="tabular" step="0.25" min="0" value="20" /></div>' +
             '<button type="button" class="btn btn-secondary" id="calc-set-max">۲۰ کن</button>' +
             '<button type="button" class="btn btn-secondary" id="calc-set-best">حداکثر ممکن</button>' +
           '</div>' +
@@ -1010,15 +1011,13 @@
         const pCount = Number(st.plus || 0);
         const mCount = Number(st.minus || 0);
         const eff = pCount - (mCount * minusPenalty);
-        const maxGain = eff > 0 ? Math.floor(eff / plusPerPoint) : 0;
-        const maxReachable = Math.min(sub.maxScore, Math.floor(curScoreRaw) + maxGain);
-        const target = Math.floor(Number(tgtEl.value) || 0);
-        const gain = target - curScoreRaw;
-        const validIntGain = gain > 0 && Math.abs(gain - Math.round(gain)) < 1e-9;
-        const intGain = Math.round(gain);
-        const needed = intGain > 0 ? intGain * plusPerPoint : 0;
+        const maxGain = eff > 0 ? Math.floor((eff / plusPerPoint) * 4) / 4 : 0;
+        const maxReachable = Math.min(sub.maxScore, Math.round((curScoreRaw + maxGain) * 100) / 100);
+        const target = Math.round((Number(tgtEl.value) || 0) * 100) / 100;
+        const gain = Math.round((target - curScoreRaw) * 100) / 100;
+        const needed = gain > 0 ? Math.round(gain * plusPerPoint) : 0;
         const remaining = eff - needed;
-        return { st, sub, curScoreRaw, pCount, mCount, eff, maxGain, maxReachable, target, gain, intGain, validIntGain, needed, remaining };
+        return { st, sub, curScoreRaw, pCount, mCount, eff, maxGain, maxReachable, target, gain, needed, remaining };
       }
 
       function fmtSigned(n){
@@ -1040,18 +1039,15 @@
         } else if (info.gain <= 0) {
           warn = '<div class="alert" style="margin-top:10px;">نمره هدف باید بیشتر از نمره فعلی (' + fmtScore(info.curScoreRaw) + ') باشد.</div>';
           canApply = false;
-        } else if (!info.validIntGain) {
-          warn = '<div class="alert alert-warn" style="margin-top:10px;">تبدیل فقط به‌صورت <strong>عدد صحیح</strong> انجام می‌شود. برای مثال نمره هدف را ' + toFaDigits(Math.ceil(info.curScoreRaw + 0.0001)) + ' بگذارید.</div>';
-          canApply = false;
         } else if (info.needed > info.eff) {
           const short = info.needed - info.eff;
-          warn = '<div class="alert alert-error" style="margin-top:10px;">مثبت خالص کافی نیست (کمبود: <strong>' + toFaDigits(short) + '</strong> مثبت). حداکثر نمره ممکن با مثبت فعلی: <strong>' + toFaDigits(info.maxReachable) + '</strong>.</div>';
+          warn = '<div class="alert alert-error" style="margin-top:10px;">مثبت خالص کافی نیست (کمبود: <strong>' + toFaDigits(short) + '</strong> مثبت). حداکثر نمره ممکن با مثبت فعلی: <strong>' + fmtScore(info.maxReachable) + '</strong>.</div>';
           canApply = false;
         }
         prevEl.innerHTML =
           '<table><tbody>' +
             '<tr><td>نمره فعلی در ' + esc(info.sub.name) + '</td><td class="tabular" style="text-align:center; font-weight:700;">' + fmtScore(info.curScoreRaw) + '</td></tr>' +
-            '<tr><td>نمره جدید (افزایش: ' + (info.gain > 0 ? '+' + fmtScore(info.gain) : '۰') + ')</td><td class="tabular" style="text-align:center; font-weight:700; color:var(--accent-cyan);">' + toFaDigits(info.target) + '</td></tr>' +
+            '<tr><td>نمره جدید (افزایش: ' + (info.gain > 0 ? '+' + fmtScore(info.gain) : '۰') + ')</td><td class="tabular" style="text-align:center; font-weight:700; color:var(--accent-cyan);">' + fmtScore(info.target) + '</td></tr>' +
             '<tr><td>مثبت لازم (هر ' + toFaDigits(plusPerPoint) + ' مثبت = ۱ نمره)</td><td class="tabular" style="text-align:center; font-weight:700; color:var(--danger);">' + (info.needed > 0 ? '−' + toFaDigits(info.needed) : '۰') + '</td></tr>' +
             '<tr><td>خالص مثبت فعلی ← باقی‌مانده</td><td class="tabular" style="text-align:center; font-weight:700;"><span style="color:' + (info.eff>=0?'var(--teal)':'var(--danger)') + ';">' + fmtSigned(info.eff) + '</span> ← <span style="color:' + (info.remaining>=0?'var(--teal)':'var(--danger)') + ';">' + fmtSigned(info.remaining) + '</span></td></tr>' +
           '</tbody></table>' + warn;
@@ -1076,7 +1072,7 @@
       });
       applyBtn.addEventListener('click', function(){
         const info = getInfo();
-        if (!info || info.sub.locked || info.gain <= 0 || !info.validIntGain || info.target > info.sub.maxScore || info.needed > info.eff) return;
+        if (!info || info.sub.locked || info.gain <= 0 || info.target > info.sub.maxScore || info.needed > info.eff) return;
         info.st.scores = info.st.scores || {};
         info.st.scores[info.sub.id] = info.target;
         info.st.plus = Number(info.st.plus || 0) - info.needed;
@@ -1088,7 +1084,7 @@
           const newEff = Number(info.st.plus || 0) - (Number(info.st.minus || 0) * minusPenalty);
           opt.textContent = info.st.fullName + ' (خالص: ' + fmtSigned(newEff) + ')';
         }
-        msgEl.innerHTML = '<div class="alert alert-ok">اعمال شد: نمره ' + esc(info.st.fullName) + ' در ' + esc(info.sub.name) + ' به <strong>' + toFaDigits(info.target) + '</strong> تغییر کرد و <strong>' + toFaDigits(info.needed) + '</strong> مثبت کسر شد. برای ذخیره نهایی به تب «انتشار در گیت‌هاب» بروید.</div>';
+        msgEl.innerHTML = '<div class="alert alert-ok">اعمال شد: نمره ' + esc(info.st.fullName) + ' در ' + esc(info.sub.name) + ' به <strong>' + fmtScore(info.target) + '</strong> تغییر کرد و <strong>' + toFaDigits(info.needed) + '</strong> مثبت کسر شد. برای ذخیره نهایی به تب «انتشار در گیت‌هاب» بروید.</div>';
         updateCalc();
       });
       updateCalc();
