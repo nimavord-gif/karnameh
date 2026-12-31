@@ -931,11 +931,11 @@
           const kind = inp.getAttribute('data-kind');
           const pMax = Number(db.settings.plusMax != null ? db.settings.plusMax : 2000);
           const mMax = Number(db.settings.minusMax != null ? db.settings.minusMax : 50);
-          const rawVal = Math.trunc(Number(inp.value) || 0);
+          const numVal = Number(inp.value) || 0;
           if (kind === 'plus') {
-            st.plus = Math.max(-pMax, Math.min(pMax, rawVal));
+            st.plus = Math.max(-pMax, Math.min(pMax, Math.trunc(numVal)));
           } else {
-            st.minus = Math.max(0, Math.min(mMax, rawVal));
+            st.minus = Math.max(0, Math.min(mMax, Math.round(numVal * 2) / 2));
           }
           st.updatedAt = new Date().toISOString();
           state.dirty = true;
