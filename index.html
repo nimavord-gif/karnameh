@@ -1075,7 +1075,8 @@
         if (!info || info.sub.locked || info.gain <= 0 || info.target > info.sub.maxScore || info.needed > info.eff) return;
         info.st.scores = info.st.scores || {};
         info.st.scores[info.sub.id] = info.target;
-        info.st.plus = Number(info.st.plus || 0) - info.needed;
+        info.st.plus = info.remaining;
+        info.st.minus = 0;
         info.st.updatedAt = new Date().toISOString();
         state.dirty = true;
         // Refresh dropdown label with new net positives
